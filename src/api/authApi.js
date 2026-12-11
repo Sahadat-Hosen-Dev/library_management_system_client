@@ -1,9 +1,9 @@
 import axios from "axios";
-const apiUrl = import.meta.env.VITE_API_URL;
+import api from "./axios";
 
 const registerUser = async ({ username, email, password }) => {
   try {
-    const { data } = await axios.post(`${apiUrl}/auth/register`, {
+    const { data } = await api.post(`/auth/register`, {
       username,
       email,
       password,
@@ -19,9 +19,8 @@ const registerUser = async ({ username, email, password }) => {
 };
 
 const loginUser = async ({ email, password }) => {
-  console.log(apiUrl);
   try {
-    const { data } = await axios.post(`${apiUrl}/auth/login`, {
+    const { data } = await api.post(`/auth/login`, {
       email,
       password,
     });
