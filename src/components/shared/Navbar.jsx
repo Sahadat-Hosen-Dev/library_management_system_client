@@ -177,7 +177,7 @@ export const Navbar = () => {
 
               {access_token ? (
                 <MenuItem onClick={handleLogout}>
-                  <Typography textAlign="center">Logout</Typography>
+                  <Typography textAlign="center">Logoutyy</Typography>
                 </MenuItem>
               ) : (
                 <NavLink
