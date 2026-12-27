@@ -1,54 +1,52 @@
 
 import { useState } from 'react';
-import { useFetchUsers } from './hooks/useFetchUsers';
-import { useUserContext } from './hooks/useUserContext';
-import { UserProvider } from './UserProvider';
+import { useUsers } from './hooks/useUserQueries';
 import { UserTable } from './components/UserTable';
 import SelectField from '../../components/ui/SelectField';
 import { Box, Typography } from '@mui/material';
 import PaginationControlled from '../../components/shared/PaginationControlled';
 import LoadingUi from '../../components/shared/LoadingUi';
+import ShowError from '../../components/shared/ShowError';
 
 export const UserManagement = () => {
-    console.log('called')
-    return (
-        <UserProvider>
-            <UserManagementContent></UserManagementContent>
-        </UserProvider>
-    );
-};
-
-UserManagement.displayName='UserManagement'
-
-const UserManagementContent = () => {
-    const {isLoading}=useFetchUsers()
+    const [pageCount,setPageCount]=useState(1)
     const [filterValue,setFilterValue]=useState('all')
-    const {users,pagination,updatePage,updateSearchValue}=useUserContext()
-    const {page,limit,totalPage}=pagination
-    
-    if(isLoading && users){
-        return <LoadingUi></LoadingUi>
+
+    const params={
+        page:pageCount,
+        limit:10,
+        sort_type:'dsc',
+        sort_by:'updatedAt',
+        search:filterValue==='all' ? '' : filterValue,
     }
-    
-    
+
+    const {data,isPending,isError,isPlaceholderData}=useUsers(params)
+
+    // Step back a page when the current one has no rows left
+    if(!isPlaceholderData && data?.data?.length===0 && pageCount>1){
+        setPageCount(pageCount-1)
+    }
+
+    if(isPending) return <LoadingUi></LoadingUi>
+    if(isError) return <ShowError></ShowError>
+
+    const {page,limit,totalPage}=data.pagination
+
     const handleChange=(event,value)=>{
         const numberValue=Number(value)
-        updatePage(numberValue)
+        setPageCount(numberValue)
     }
 
     const handleChangeFilterValue = (event) => {
-        const newFilterValue=event.target.value
-        setFilterValue(newFilterValue)
-        
-        updateSearchValue(newFilterValue)
-
-  };
+        setFilterValue(event.target.value)
+        setPageCount(1)
+    };
 
     return (
         <Box sx={{mt:2,mb:10}}>
             <Typography variant='h4' sx={{fontWeight:'bold',textAlign:'center'}}>User Management</Typography>
             <SelectField label='Filter by role' value={filterValue} onChange={handleChangeFilterValue} options={[{value:'all',label:'All'},{value:'user',label:'User'},{value:'admin',label:'Admin'}]}></SelectField>
-            <UserTable users={users} page={page} limit={limit} totalPage={totalPage}></UserTable>
+            <UserTable users={data.data} page={Number(page)} limit={Number(limit)}></UserTable>
 
             {
                 totalPage>1 && (
@@ -59,4 +57,4 @@ const UserManagementContent = () => {
     );
 };
 
-UserManagementContent.displayName='UserManagementContent'
+UserManagement.displayName='UserManagement'

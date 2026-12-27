@@ -9,14 +9,14 @@ import ModalUi from '../../../components/shared/ModalUi';
 import InputField from '../../../components/ui/InputField';
 import { Controller, useForm } from 'react-hook-form';
 import ButtonField from '../../../components/ui/ButtonField';
-import { useReviewContext } from '../hooks/useReviewContext';
+import { useDeleteReview, useUpdateReview } from '../hooks/useReviewMutations';
 import { format } from 'date-fns';
 
 const EditReview=({id})=>{
     const {control,handleSubmit,formState:{errors},reset}=useForm()
-    const {update}=useReviewContext()
+    const {mutate:update,isPending}=useUpdateReview()
     const onSubmit=(data)=>{
-        update({id,review:data.review})
+        update({id,content:data.review})
     }
     return (
         <form onSubmit={handleSubmit(onSubmit)}>
@@ -28,20 +28,19 @@ const EditReview=({id})=>{
                     render={({field})=><InputField size='small' label='Review' error={!! errors.review} helperText={errors.review?.message} {...field} />}
                 />
 
-                <ButtonField size='small'>Edit</ButtonField>
+                <ButtonField size='small' disabled={isPending}>Edit</ButtonField>
             </Box>
         </form>
     )
 }
 
 
-const ReviewListItem = ({review,index}) => {
+const ReviewListItem = ({review,index,page,limit}) => {
     const currentUser = JSON.parse(localStorage.getItem('user'));
     const [open, setOpen] = React.useState(false);
     const handleOpen = () => setOpen(true);
     const handleClose = () => setOpen(false);
-    const {deleteReviewItem,pagination}=useReviewContext()
-    const {page,limit,totalPage}=pagination
+    const {mutate:deleteReview}=useDeleteReview()
     return (
         <Box sx={{display:'flex',gap:'20px',mt:8}}>
             <Typography>{(page - 1) * limit + index + 1}</Typography>
@@ -61,7 +60,7 @@ const ReviewListItem = ({review,index}) => {
                 currentUser?._id ===review.user._id &&  (
                     <Box>
                 <IconButtonField><EditIcon onClick={handleOpen}></EditIcon></IconButtonField>
-                <IconButtonField><DeleteIcon color='warning' onClick={()=>deleteReviewItem({id:review?._id})}></DeleteIcon></IconButtonField>
+                <IconButtonField><DeleteIcon color='warning' onClick={()=>deleteReview({id:review?._id})}></DeleteIcon></IconButtonField>
                 <ModalUi open={open} handleClose={handleClose}>
                     <EditReview id={review?._id}></EditReview>
                 </ModalUi>

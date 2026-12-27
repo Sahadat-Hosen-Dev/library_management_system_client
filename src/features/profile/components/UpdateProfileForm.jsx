@@ -4,12 +4,11 @@ import { Controller, useForm } from 'react-hook-form';
 import ButtonField from '../../../components/ui/ButtonField';
 import { Box, Typography } from '@mui/material';
 import Grid from '@mui/material/Grid';
-import { useUserProfileContext } from '../hooks/useUserProfileContext';
-import { toast } from 'react-toastify';
+import { useUpdateProfile } from '../hooks/useProfileMutations';
 const UpdateProfileForm = ({handleClose}) => {
     const {handleSubmit,control,reset}=useForm()
-    const {updateProfile}=useUserProfileContext()
-    const onSubmit=async(data)=>{
+    const {mutate:updateProfile,isPending}=useUpdateProfile()
+    const onSubmit=(data)=>{
         const formData = new FormData();
 
         for (const key in data) {
@@ -18,12 +17,12 @@ const UpdateProfileForm = ({handleClose}) => {
         }
         }
 
-        const {code}=await updateProfile({formData})
-        if(code === 200){
-            toast.success('updated successfully!')
-            reset()
-            handleClose()
-        }
+        updateProfile({formData},{
+            onSuccess:()=>{
+                reset()
+                handleClose()
+            }
+        })
     }
 
     return (
@@ -99,7 +98,7 @@ const UpdateProfileForm = ({handleClose}) => {
                 </Box>
 
                <Box sx={{mt:2,textAlign:'center'}}>
-                    <ButtonField size='small'>submit</ButtonField>
+                    <ButtonField size='small' disabled={isPending}>submit</ButtonField>
                </Box>
             </form>
         </>

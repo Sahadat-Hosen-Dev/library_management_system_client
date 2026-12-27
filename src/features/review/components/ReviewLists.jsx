@@ -5,7 +5,7 @@ import LoadingUi from '../../../components/shared/LoadingUi';
 import ShowError from '../../../components/shared/ShowError';
 import ReviewListItem from './ReviewListItem';
 
-const ReviewLists = ({reviews,isLoading,error}) => {
+const ReviewLists = ({reviews,page,limit,isLoading,error}) => {
     if(isLoading) return <LoadingUi></LoadingUi>
     if(error) return <ShowError></ShowError>
     return (
@@ -16,7 +16,7 @@ const ReviewLists = ({reviews,isLoading,error}) => {
                     <NoData></NoData>
                 ) : (
                     reviews?.map((review,index)=>(
-                        <ReviewListItem key={review._id} review={review} index={index}></ReviewListItem>
+                        <ReviewListItem key={review._id} review={review} index={index} page={page} limit={limit}></ReviewListItem>
                     ))
                 )
             }

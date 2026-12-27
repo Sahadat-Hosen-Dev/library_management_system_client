@@ -1,48 +1,31 @@
 import React from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
-import { BookIssueProvider } from './BookIssueProvider';
 import { useBook } from '../book/hooks/useBookQueries';
 import ImageField from '../../components/ui/ImageField';
 import TextField from '../../components/ui/TextField';
 import { Avatar, Box, Button, Paper, Typography } from '@mui/material';
 import Grid from '@mui/material/Grid';
-import { useBookIssueContext } from './hooks/useBookIssueContext';
-import { toast } from 'react-toastify';
+import { useCreateBookIssue } from './hooks/useBookIssueMutations';
 import { useAuthContext } from '../auth/hooks/useAuthContext';
 
 export const BookIssueFrom = () => {
     const {id}=useParams()
-
-    return (
-        <BookIssueProvider>
-                <BookIssueFromContent id={id}></BookIssueFromContent>
-        </BookIssueProvider>
-    );
-};
-
-BookIssueFrom.displayName='BookIssueFrom'
-
-const BookIssueFromContent = ({id}) => {
     const {data}=useBook(id)
     const book=data?.data
     const {access_token,user}=useAuthContext()
-    const {create}=useBookIssueContext()
+    const {mutate:createBookIssue,isPending}=useCreateBookIssue()
     const navigate=useNavigate()
     const location=useLocation()
-    const handleClick=async()=>{
+    const handleClick=()=>{
 
       if(!access_token){
         navigate('/login', { state: { from: location }, replace: true })
         return
       }
 
-        const res=await create({bookId:id})
-
-        !res?.success && toast.error(res?.message)
-
-        res?.success && toast.success('Successfully Issues New Boook.')
-
-        res?.success && navigate(`/bookIssueSuccess/${res.bookIssueId}`)
+      createBookIssue({bookId:id},{
+        onSuccess:(res)=>navigate(`/bookIssueSuccess/${res.data._id}`)
+      })
     }
 
     return (
@@ -91,6 +74,7 @@ const BookIssueFromContent = ({id}) => {
 
               <Button
                 onClick={handleClick}
+                disabled={isPending}
                 variant="contained"
                 sx={{ mt: 3, px: 4 }}
                 fullWidth
@@ -106,4 +90,4 @@ const BookIssueFromContent = ({id}) => {
     );
 };
 
-BookIssueFromContent.displayName='BookIssueFromContent'
+BookIssueFrom.displayName='BookIssueFrom'

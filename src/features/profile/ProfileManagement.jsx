@@ -1,16 +1,15 @@
 import { Box, Button, Divider, Paper, Stack, Typography } from '@mui/material';
 import React, { useState } from 'react';
-import { ProfileProvider } from './ProfileProvider';
-import { useUserProfileContext } from './hooks/useUserProfileContext';
-import { useFetchUserProfile } from './hooks/useFetchUserProfile';
+import { useProfile } from './hooks/useProfileQueries';
+import { useUpdateProfile } from './hooks/useProfileMutations';
 import ModalUi from '../../components/shared/ModalUi';
 import LoadingUi from '../../components/shared/LoadingUi';
+import ShowError from '../../components/shared/ShowError';
 import UpdateProfile from './components/UpdateProfile';
 import ImageField from '../../components/ui/ImageField';
 import UploadImageButton from '../../components/ui/UploadImageButton';
 import { Controller, useForm } from 'react-hook-form';
 import Grid from '@mui/material/Grid';
-import { toast } from 'react-toastify';
 
 const ProfileRow = ({ label, value }) => (
   <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1, flexWrap: 'wrap' }}>
@@ -19,34 +18,24 @@ const ProfileRow = ({ label, value }) => (
   </Box>
 );
 
-export const ProfileManagement = () => (
-  <ProfileProvider>
-    <ProfileManagementContent />
-  </ProfileProvider>
-);
-
-ProfileManagement.displayName = 'ProfileManagement';
-
-const ProfileManagementContent = () => {
-  const { isLoading } = useFetchUserProfile();
-  const { profileData, uploadProfileImage } = useUserProfileContext();
+export const ProfileManagement = () => {
+  const { data: profileData, isPending, isError } = useProfile();
+  const { mutate: uploadProfileImage, isPending: isUploading } = useUpdateProfile();
   const [open, setOpen] = useState(false);
   const [preview, setPreview] = useState(null);
 
   const { control, handleSubmit } = useForm();
 
-  if (isLoading) return <LoadingUi />;
+  if (isPending) return <LoadingUi />;
+  if (isError) return <ShowError />;
 
   const handleOpen = () => setOpen(true);
   const handleClose = () => setOpen(false);
 
-  const onSubmit = async(data) => {
+  const onSubmit = (data) => {
     const formData = new FormData();
     formData.append('avator', data.profile[0]);
-    const {code}=await uploadProfileImage({ formData });
-    if(code === 200){
-      toast.success('Update profile picture!')
-    }
+    uploadProfileImage({ formData });
   };
 
   return (
@@ -116,7 +105,7 @@ const ProfileManagementContent = () => {
               />
 
               <Box sx={{ mt: 2 }}>
-                <Button variant="contained" type="submit">
+                <Button variant="contained" type="submit" disabled={isUploading}>
                   Upload Image
                 </Button>
               </Box>
@@ -133,4 +122,4 @@ const ProfileManagementContent = () => {
   );
 };
 
-ProfileManagementContent.displayName = 'ProfileManagementContent';
+ProfileManagement.displayName = 'ProfileManagement';

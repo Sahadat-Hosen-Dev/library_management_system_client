@@ -8,33 +8,27 @@ import TableRow from "@mui/material/TableRow";
 import Paper from "@mui/material/Paper";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { parseISO, format, addDays } from "date-fns";
-import { useBookIssueContext } from "../hooks/useBookIssueContext";
+import { useUpdateBookIssueStatus } from "../hooks/useBookIssueMutations";
 import { Box, Button, IconButton, Typography } from "@mui/material";
 import SelectField from "../../../components/ui/SelectField";
 import ModalUi from "../../../components/shared/ModalUi";
 import { Controller, useForm } from "react-hook-form";
-import { toast } from "react-toastify";
 import { useAuthContext } from "../../auth/hooks/useAuthContext";
 
 const UpdateStatusForm = ({ handleClose, id }) => {
   const { handleSubmit, control, reset } = useForm();
-  const { updateStatus } = useBookIssueContext();
+  const { mutate: updateStatus, isPending } = useUpdateBookIssueStatus();
 
-  const onSubmit = async (data) => {
-    const status = data?.status;
-
-    const result = await updateStatus({ id, status });
-
-    if (result.success) {
-      toast.success(`${result.status} Book`);
-      handleClose();
-      reset();
-    } else {
-      toast.error(result.message || "Failed to update status");
-    }
-
-    handleClose();
-    reset();
+  const onSubmit = (data) => {
+    updateStatus(
+      { id, status: data?.status },
+      {
+        onSuccess: () => {
+          handleClose();
+          reset();
+        },
+      },
+    );
   };
   return (
     <Box sx={{ display: "flex", justifyContent: "center" }}>
@@ -65,7 +59,12 @@ const UpdateStatusForm = ({ handleClose, id }) => {
             )}
           />
 
-          <Button type="submit" size="small" variant="contained">
+          <Button
+            type="submit"
+            disabled={isPending}
+            size="small"
+            variant="contained"
+          >
             confirm
           </Button>
         </Box>

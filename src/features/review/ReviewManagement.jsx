@@ -1,43 +1,44 @@
 import React, { useState } from 'react';
-import { ReviewProvider } from './ReviewProvider';
 import { Box } from '@mui/material';
 import LoadingUi from '../../components/shared/LoadingUi';
-import { useFetchReviewByBookId } from './hooks/useFetchReviewByBookId';
-import { useReviewContext } from './hooks/useReviewContext';
+import { useReviews } from './hooks/useReviewQueries';
 import TextField from '../../components/ui/TextField';
-import NoData from '../../components/shared/NoData';
 import ReviewLists from './components/ReviewLists';
 import ReviewCreateFrom from './components/ReviewCreateFrom';
 import PaginationControlled from '../../components/shared/PaginationControlled';
-import Pagination from './components/Pagination';
 
 export const ReviewManagement = ({id}) => {
+    const [pageCount,setPageCount]=useState(1)
+
+    const {data,isPending,isError}=useReviews(id,{page:pageCount,limit:10})
+
     if(!id) return <LoadingUi></LoadingUi>
-    return (
-        <ReviewProvider>
-            <ReviewManagementContent id={id}></ReviewManagementContent>
-        </ReviewProvider>
-    );
-};
 
+    const pagination=data?.pagination
 
-const ReviewManagementContent = ({id}) => {
-    const {isLoading,error}=useFetchReviewByBookId({id})
-
-    {isLoading && <LoadingUi></LoadingUi>}
-    const {reviews,pagination}=useReviewContext()
+    const handleChange=(event,value)=>{
+        const numberValue=Number(value)
+        setPageCount(numberValue)
+    }
 
     return (
         <Box sx={{mt:10,mb:10}}>
             <TextField sx={{textAlign:'center'}}>Reviews</TextField>
             <ReviewCreateFrom id={id}></ReviewCreateFrom>
-            <ReviewLists reviews={reviews} isLoading={isLoading} error={error}></ReviewLists>
+            <ReviewLists
+                reviews={data?.data || []}
+                page={Number(pagination?.page)}
+                limit={Number(pagination?.limit)}
+                isLoading={isPending}
+                error={isError}
+            ></ReviewLists>
             {
                 pagination?.totalPage>1 && (
-                    <Pagination></Pagination>
+                    <Box sx={{mt:5}}>
+                        <PaginationControlled sx={{justifyContent:'center'}} handleChange={handleChange} page={Number(pagination.page)} count={pagination.totalPage}></PaginationControlled>
+                    </Box>
                 )
             }
         </Box>
     );
 };
-

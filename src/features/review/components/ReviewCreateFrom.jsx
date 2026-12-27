@@ -3,8 +3,7 @@ import React from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import InputField from '../../../components/ui/InputField';
 import ButtonField from '../../../components/ui/ButtonField';
-import { useReviewContext } from '../hooks/useReviewContext';
-import { toast } from 'react-toastify';
+import { useCreateReview } from '../hooks/useReviewMutations';
 import { useAuthContext } from '../../auth/hooks/useAuthContext';
 import { useLocation, useNavigate } from 'react-router';
 
@@ -17,18 +16,15 @@ const ReviewCreateFrom = ({id}) => {
             review:''
         }
     })
-    const {create}=useReviewContext()
-    const onSubmit=async(data)=>{
+    const {mutate:createReview,isPending}=useCreateReview()
+    const onSubmit=(data)=>{
 
         if(!access_token){
         navigate('/login', { state: { from: location }, replace: true })
         return
       }
       
-       const {code,message}=await create({id,content:data.review})
-       if(code === 201){
-        toast.success(message)
-       }
+       createReview({id,content:data.review})
     }
     return (
         <form onSubmit={handleSubmit(onSubmit)}>
@@ -40,7 +36,7 @@ const ReviewCreateFrom = ({id}) => {
                     render={({field})=><InputField size='small' label='Review' error={!! errors.review} helperText={errors.review?.message} {...field} />}
                 />
 
-                <Button type='submit' sx={{height:'40px'}} variant='contained' size='small'>Add Review</Button>
+                <Button type='submit' disabled={isPending} sx={{height:'40px'}} variant='contained' size='small'>Add Review</Button>
             </Box>
         </form>
     )

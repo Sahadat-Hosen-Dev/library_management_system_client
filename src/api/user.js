@@ -5,67 +5,51 @@ const apiUrl=import.meta.env.VITE_API_URL
 
 const getUserProfile=async({token,id})=>{
 
-    try{
-        const {data}=await axios.get(`${apiUrl}/users/${id}`,{
-            headers:{
-                Authorization: `Bearer ${token}`
-            }
-        })
+    const {data}=await axios.get(`${apiUrl}/users/${id}`,{
+        headers:{
+            Authorization: `Bearer ${token}`
+        }
+    })
 
-        return data
-    }catch(error){
-        console.log(error)
-    }
+    return data
 }
 
 const updateProfileApi=async({formData,token,id})=>{
     
-    try{
-        const {data}=await axios.patch(`${apiUrl}/users/${id}`,formData,{
-            headers:{
-                Authorization: `Bearer ${token}`
-            }
-        })
+    const {data}=await axios.patch(`${apiUrl}/users/${id}`,formData,{
+        headers:{
+            Authorization: `Bearer ${token}`
+        }
+    })
 
-        return data
-    }catch(error){
-        console.log(error)
-    }
+    return data
 }
 
 const getAllUsers=async({params,token})=>{
     const {page,limit,sort_by,sort_type,search}=params
 
-    try{
-        let query=`?page=${page}&limit=${limit}&sort_type=${sort_type}&sort_by=${sort_by}`;
+    let query=`?page=${page}&limit=${limit}&sort_type=${sort_type}&sort_by=${sort_by}`;
 
-        if(search){
-            query += `&search=${encodeURIComponent(search)}`
-        }
-        const {data}=await axios.get(`${apiUrl}/users${query}`,{
-            headers:{
-                Authorization: `Bearer ${token}`
-            }
-        })
-
-        return data;
-    }catch(error){
-        console.log(error)
+    if(search){
+        query += `&search=${encodeURIComponent(search)}`
     }
+    const {data}=await axios.get(`${apiUrl}/users${query}`,{
+        headers:{
+            Authorization: `Bearer ${token}`
+        }
+    })
+
+    return data;
 }
 
 const deleteUserApi=async({id,token})=>{
-    try{
-        const {data}=await axios.delete(`${apiUrl}/users/${id}`,{
-            headers:{
-                Authorization: `Bearer ${token}`
-            }
-        })
+    const {data}=await axios.delete(`${apiUrl}/users/${id}`,{
+        headers:{
+            Authorization: `Bearer ${token}`
+        }
+    })
 
-        return data
-    }catch(error){
-        console.log(error)
-    }
+    return data
 }
 
 export {

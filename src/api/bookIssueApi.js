@@ -2,113 +2,79 @@ import axios from "axios"
 const apiUrl=import.meta.env.VITE_API_URL
 
 const createBookIssue=async({bookId,status='pending',token})=>{
-    if(!bookId) return null
-
-    try{
-        const {data}=await axios.post(`${apiUrl}/bookIssues`,{
-            bookId,
-            status
-        },{
-            headers:{
-                Authorization: `Bearer ${token}`
-            }
-        })
-        return {success:true,message:data.message,bookIssueId:data.data._id}
-    }catch(error){
-        console.log(error)
-          const message =
-      error?.response?.data?.message ||
-      error?.message ||
-      'Something went wrong';
-
-    return { success: false, message };
-    }
+    const {data}=await axios.post(`${apiUrl}/bookIssues`,{
+        bookId,
+        status
+    },{
+        headers:{
+            Authorization: `Bearer ${token}`
+        }
+    })
+    return data
 }
 
 const getSingleBookIssue=async({id,token})=>{
-    if(!id) return null
+    const {data}=await axios.get(`${apiUrl}/bookIssues/${id}?expand=book%2Cauthor`,{
+        headers:{
+            Authorization: `Bearer ${token}`
+        }
+    })
 
-    try{
-        const {data}=await axios.get(`${apiUrl}/bookIssues/${id}?expand=book%2Cauthor`,{
-            headers:{
-                Authorization: `Bearer ${token}`
-            }
-        })
+    return data;
 
-        return data;
-
-    }catch(error){
-        console.log(error)
-    }
 }
 
 const getBookIssuesByUserId=async({params,token,id})=>{
     const {page,limit,sort_by,sort_type}=params
 
-    try{
-        const query=`?page=${page}&limit=${limit}&sort_type=${sort_type}&sort_by=${sort_by}`;
+    const query=`?page=${page}&limit=${limit}&sort_type=${sort_type}&sort_by=${sort_by}`;
 
-        const {data}=await axios.get(`${apiUrl}/users/${id}/bookIssues/${query}`,{
-            headers:{
-                Authorization: `Bearer ${token}`
-            }
-        })
-        return data
-    }catch(error){
-        console.log(error)
-    }
+    const {data}=await axios.get(`${apiUrl}/users/${id}/bookIssues/${query}`,{
+        headers:{
+            Authorization: `Bearer ${token}`
+        }
+    })
+    return data
 }
 
 const deleteBookIssueApi=async({id,token})=>{
 
-    try{
-        const {data}=await axios.delete(`${apiUrl}/bookIssues/${id}`,{
-            headers:{
-                Authorization: `Bearer ${token}`
-            }
-        })
-        
-        return data;
+    const {data}=await axios.delete(`${apiUrl}/bookIssues/${id}`,{
+        headers:{
+            Authorization: `Bearer ${token}`
+        }
+    })
 
-    }catch(error){
-        console.log(error)
-    }
+    return data;
+
 }
 
 const getAllBookIssues=async({params,token})=>{
     const {page,limit,sort_by,sort_type,search}=params
 
-    try{
-        let query = `?page=${page}&limit=${limit}&sort_type=${sort_type}&sort_by=${sort_by}`;
+    let query = `?page=${page}&limit=${limit}&sort_type=${sort_type}&sort_by=${sort_by}`;
 
-        if (search) {
-            query += `&search=${encodeURIComponent(search)}`;
-        }
-
-        const {data}=await axios.get(`${apiUrl}/bookIssues/${query}`,{
-            headers: {
-                Authorization: `Bearer ${token}`
-            }
-        })
-
-        return data;
-    }catch(error){
-        console.log(error)
+    if (search) {
+        query += `&search=${encodeURIComponent(search)}`;
     }
+
+    const {data}=await axios.get(`${apiUrl}/bookIssues/${query}`,{
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    })
+
+    return data;
 }
 
 const updateStatusApi=async({id,status,token})=>{
-    try{
-        const {data}=await axios.patch(`${apiUrl}/bookIssues/${id}`,{status},{
-            headers: {
-                Authorization: `Bearer ${token}`
-            }
-        })
+    const {data}=await axios.patch(`${apiUrl}/bookIssues/${id}`,{status},{
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    })
 
-        return data
-    }catch(error){
-        console.log(error)
-    }
+    return data
 }
 
 export {

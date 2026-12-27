@@ -1,32 +1,18 @@
 import { useParams } from "react-router";
-import { BookIssueProvider } from "./BookIssueProvider";
-import { useBookIssueContext } from "./hooks/useBookIssueContext";
-import { useEffect } from "react";
+import { useBookIssue } from "./hooks/useBookIssueQueries";
 import { Box, Typography, Card, CardContent, Stack, Paper, Grid, Avatar } from "@mui/material";
 import ImageField from "../../components/ui/ImageField";
 import LoadingUi from "../../components/shared/LoadingUi";
+import ShowError from "../../components/shared/ShowError";
 import { format, parseISO } from 'date-fns';
 
 export const BookIssueSuccess = () => {
-    return (
-        <BookIssueProvider>
-            <BookIssueSuccessContent />
-        </BookIssueProvider>
-    );
-};
-
-BookIssueSuccess.displayName = 'BookIssueSuccess';
-
-const BookIssueSuccessContent = () => {
     const { id } = useParams();
-    const { getBookIssue, bookIssue } = useBookIssueContext();
+    const { data: bookIssue, isPending, isError } = useBookIssue(id);
 
-    useEffect(() => {
-        getBookIssue({ id });
-    }, []);
+    if (isPending) return <LoadingUi />;
+    if (isError) return <ShowError />;
 
-    if (!bookIssue) return <LoadingUi />;
-    
     const book = bookIssue?.data?.book;
 
     return (
@@ -103,4 +89,4 @@ const BookIssueSuccessContent = () => {
     );
 };
 
-BookIssueSuccessContent.displayName = 'BookIssueSuccessContent';
+BookIssueSuccess.displayName = 'BookIssueSuccess';

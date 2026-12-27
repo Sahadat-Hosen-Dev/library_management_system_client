@@ -1,52 +1,47 @@
 import React, { useState } from 'react';
-import { BookIssueProvider } from './BookIssueProvider';
 import { Box, Typography } from '@mui/material';
-import { useFetchAllBookIssues } from './hooks/useFetchAllBookIssues';
-import { useBookIssueContext } from './hooks/useBookIssueContext';
+import { useAllBookIssues } from './hooks/useBookIssueQueries';
+import { useDeleteBookIssue } from './hooks/useBookIssueMutations';
 import LoadingUi from '../../components/shared/LoadingUi';
+import ShowError from '../../components/shared/ShowError';
 import BookIssuesTable from './components/BookIssuesTable';
 import PaginationControlled from '../../components/shared/PaginationControlled';
 import SelectField from '../../components/ui/SelectField';
 
 export const BookIssuesManagementAdmin = () => {
-    return (
-        <>
-            <BookIssueProvider>
-                <BookIssuesManagementAdminContent></BookIssuesManagementAdminContent>    
-            </BookIssueProvider>   
-        </>
-    );
-};
-
-BookIssuesManagementAdmin.displayName='BookIssuesManagementAdmin'
-
-const BookIssuesManagementAdminContent = () => {
-    const {isLoading,error}=useFetchAllBookIssues()
-    console.log('error',error)
+    const [pageCount,setPageCount]=useState(1)
     const [filterValue,setFilterValue]=useState('all')
-    const {allBookIssuesForAdminData,allBookIssuesForAdminPagination,deleteBookIssue,updatePage,updateSearchValue}=useBookIssueContext()
 
-    if(isLoading && allBookIssuesForAdminData){
-        return <LoadingUi></LoadingUi>
+    const params={
+        page:pageCount,
+        limit:10,
+        sort_type:'dsc',
+        sort_by:'updatedAt',
+        search:filterValue==='all' ? '' : filterValue,
     }
 
-    
-    const page = allBookIssuesForAdminPagination?.page || 1;
-const limit = allBookIssuesForAdminPagination?.limit || 10;
-const totalPage = allBookIssuesForAdminPagination?.totalPage || 1;
+    const {data,isPending,isError,isPlaceholderData}=useAllBookIssues(params)
+    const {mutate:deleteBookIssue}=useDeleteBookIssue()
+
+    // Step back a page when the current one has no rows left
+    if(!isPlaceholderData && data?.data?.length===0 && pageCount>1){
+        setPageCount(pageCount-1)
+    }
+
+    if(isPending) return <LoadingUi></LoadingUi>
+    if(isError) return <ShowError></ShowError>
+
+    const {page,limit,totalPage}=data.pagination
 
     const handleChange=(event,value)=>{
         const numberValue=Number(value)
-        updatePage(numberValue)
+        setPageCount(numberValue)
     }
 
     const handleChangeFilterValue = (event) => {
-        const newFilterValue=event.target.value
-        setFilterValue(newFilterValue)
-        
-        updateSearchValue(newFilterValue)
-
-  };
+        setFilterValue(event.target.value)
+        setPageCount(1)
+    };
 
     return (
         <Box sx={{mt:2,mb:10}}>
@@ -66,7 +61,7 @@ const totalPage = allBookIssuesForAdminPagination?.totalPage || 1;
             
             
             />
-            <BookIssuesTable role='admin' page={page} limit={limit} bookIssues={allBookIssuesForAdminData} handleDeleteBookIssue={deleteBookIssue}></BookIssuesTable>
+            <BookIssuesTable role='admin' page={page} limit={limit} bookIssues={data.data} handleDeleteBookIssue={deleteBookIssue}></BookIssuesTable>
 
             {
                 totalPage>1 && (
@@ -82,4 +77,4 @@ const totalPage = allBookIssuesForAdminPagination?.totalPage || 1;
     );
 };
 
-BookIssuesManagementAdminContent.displayName='BookIssuesManagementAdminContent'
+BookIssuesManagementAdmin.displayName='BookIssuesManagementAdmin'

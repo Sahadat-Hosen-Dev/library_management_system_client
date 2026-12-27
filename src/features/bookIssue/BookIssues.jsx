@@ -1,42 +1,44 @@
 import { Box, Typography } from '@mui/material';
-import React from 'react';
-import { useFetchBookIssuesByUserId } from './hooks/useFetchBookIssuesByUserId';
-import { useBookIssueContext } from './hooks/useBookIssueContext';
+import React, { useState } from 'react';
+import { useMyBookIssues } from './hooks/useBookIssueQueries';
+import { useDeleteBookIssue } from './hooks/useBookIssueMutations';
 import LoadingUi from '../../components/shared/LoadingUi';
 import ShowError from '../../components/shared/ShowError';
-import { BookIssueProvider } from './BookIssueProvider';
 import BookIssuesTable from './components/BookIssuesTable';
 import PaginationControlled from '../../components/shared/PaginationControlled';
 
 export const BookIssues=()=>{
-    return(
-        <BookIssueProvider>
-            <BookIssuesContent></BookIssuesContent>
-        </BookIssueProvider>
-    )
-}
+    const [pageCount,setPageCount]=useState(1)
 
-BookIssues.displayName='BookIssues'
+    const params={
+        page:pageCount,
+        limit:10,
+        sort_type:'dsc',
+        sort_by:'updatedAt',
+    }
 
-const BookIssuesContent = () => {
-    const {isLoading,error}=useFetchBookIssuesByUserId()
-    const {bookIssues,pagination,updatePage,deleteBookIssue}=useBookIssueContext()
+    const {data,isPending,isError,isPlaceholderData}=useMyBookIssues(params)
+    const {mutate:deleteBookIssue}=useDeleteBookIssue()
 
-    if(isLoading) return <LoadingUi></LoadingUi>
+    // Step back a page when the current one has no rows left
+    if(!isPlaceholderData && data?.data?.length===0 && pageCount>1){
+        setPageCount(pageCount-1)
+    }
 
-    if(!pagination) return <LoadingUi></LoadingUi>
-    
-    const {page,totalPage,limit}=pagination
+    if(isPending) return <LoadingUi></LoadingUi>
+    if(isError) return <ShowError></ShowError>
+
+    const {page,totalPage,limit}=data.pagination
 
     const handleChange=(event,value)=>{
         const numberValue=Number(value)
-        updatePage(numberValue)
+        setPageCount(numberValue)
     }
 
     return (
         <Box sx={{mt:15}}>
             <Typography variant='h5' sx={{fontWeight:'bold',textAlign:'center',mb:2}}>Issued Books List</Typography>
-            <BookIssuesTable bookIssues={bookIssues} limit={limit} page={page} handleDeleteBookIssue={deleteBookIssue}></BookIssuesTable>
+            <BookIssuesTable bookIssues={data.data} limit={limit} page={page} handleDeleteBookIssue={deleteBookIssue}></BookIssuesTable>
             {
                 totalPage>1 && (
                     <PaginationControlled page={Number(page)} count={totalPage} handleChange={handleChange}></PaginationControlled>
@@ -46,4 +48,4 @@ const BookIssuesContent = () => {
     );
 };
 
-BookIssues.displayName='BookIssuesContent';
+BookIssues.displayName='BookIssues'

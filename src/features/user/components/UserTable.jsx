@@ -7,17 +7,15 @@ import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Paper from '@mui/material/Paper';
 import ClearIcon from '@mui/icons-material/Clear';
-import { useUserContext } from '../hooks/useUserContext';
+import { useDeleteUser } from '../hooks/useUserMutations';
 import { IconButton, Typography } from '@mui/material';
-import { toast } from 'react-toastify';
 
 
 export const UserTable=({users,page=1,limit=10})=>{
-    const {deleteUser}=useUserContext()
+    const {mutate:deleteUser,isPending}=useDeleteUser()
 
     const handleDeleteUser=({id})=>{
       deleteUser({id})
-      toast.success('User deleted successfully!')
     }
 
   return (
@@ -57,11 +55,11 @@ export const UserTable=({users,page=1,limit=10})=>{
               <TableCell align="center">
                 {
                   item?.role==='admin'?(
-                    <IconButton disabled onClick={()=>deleteUser({id:item?._id})}>
+                    <IconButton disabled>
                     <ClearIcon></ClearIcon>
                 </IconButton>
                   ):(
-                    <IconButton onClick={()=>handleDeleteUser({id:item?._id})}>
+                    <IconButton disabled={isPending} onClick={()=>handleDeleteUser({id:item?._id})}>
                     <ClearIcon sx={{color:'red'}}></ClearIcon>
                 </IconButton>
                   )
