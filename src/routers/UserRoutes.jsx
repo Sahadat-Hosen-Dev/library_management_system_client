@@ -1,6 +1,6 @@
 
 import PrivateRoute from "../privateRoutes/PrivateRoute";
-import { BookDetails } from "../features/bookDetails/BookDetails";
+import { BookDetails } from "../features/book/BookDetails";
 import { BookIssueFrom, BookIssueSuccess } from "../features/bookIssue";
 import { BookIssues } from "../features/bookIssue/BookIssues";
 import { ProfileManagement } from "../features/profile/ProfileManagement";

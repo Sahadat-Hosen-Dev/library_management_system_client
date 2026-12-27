@@ -1,7 +1,7 @@
 import React from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import { BookIssueProvider } from './BookIssueProvider';
-import { useFetchBookById } from './hooks/useFetchBookById';
+import { useBook } from '../book/hooks/useBookQueries';
 import ImageField from '../../components/ui/ImageField';
 import TextField from '../../components/ui/TextField';
 import { Avatar, Box, Button, Paper, Typography } from '@mui/material';
@@ -23,7 +23,8 @@ export const BookIssueFrom = () => {
 BookIssueFrom.displayName='BookIssueFrom'
 
 const BookIssueFromContent = ({id}) => {
-    const {book}=useFetchBookById({id})
+    const {data}=useBook(id)
+    const book=data?.data
     const {access_token,user}=useAuthContext()
     const {create}=useBookIssueContext()
     const navigate=useNavigate()

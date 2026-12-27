@@ -6,17 +6,15 @@ import InputField from '../../../components/ui/InputField';
 import Grid from '@mui/material/Grid';
 import UploadImageButton from '../../../components/ui/UploadImageButton';
 import ImageField from '../../../components/ui/ImageField';
-import { useBookContext } from '../hooks/useBookContext';
-import { toast } from 'react-toastify';
+import { useCreateBook } from '../hooks/useBookMutations';
 
 
 const CreateBookForm=({handleClose})=>{
     const {handleSubmit,control,reset,formState:{errors}}=useForm()
-    const {createBook}=useBookContext()
     const [preview,setPreview]=useState(null)
+    const {mutate:createBook,isPending}=useCreateBook()
 
-
-    const onSubmit=async(data)=>{
+    const onSubmit=(data)=>{
         const formData=new FormData()
 
         formData.append('name',data?.bookName)
@@ -26,12 +24,12 @@ const CreateBookForm=({handleClose})=>{
         formData.append('image',data?.bookImage[0])
         formData.append('status','available')
 
-        await createBook({formData})
-        toast.success('Book created successfully!')
-
-        handleClose()
-        reset()
-        
+        createBook({formData},{
+            onSuccess:()=>{
+                handleClose()
+                reset()
+            }
+        })
     }
     return (
         <>
@@ -124,7 +122,7 @@ const CreateBookForm=({handleClose})=>{
                     </Grid>
                 </Box>
                 
-                <Button sx={{mt:3}} type='submit' variant='contained' fullWidth size='small'>Submit</Button>
+                <Button sx={{mt:3}} type='submit' disabled={isPending} variant='contained' fullWidth size='small'>Submit</Button>
             </form>
         </>
     )

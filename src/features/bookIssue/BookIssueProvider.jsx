@@ -2,7 +2,6 @@ import {createContext, useReducer } from "react"
 
 const initialState={
     bookIssues:[],
-    book:null,
     bookIssue:null,
     createdData:null,
     page:1,
@@ -24,12 +23,6 @@ const reducer=(state,action)=>{
                 ...state,
                 createdData: action.payload
             }
-        case 'GET_SINGLE_BOOK':
-            return {
-                ...state,
-                book:action.payload
-            }
-
         case 'UPDATE_SEARCH_VALUE':
             return {
                 ...state,
