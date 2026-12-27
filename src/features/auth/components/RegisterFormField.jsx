@@ -4,21 +4,17 @@ import InputField from '../../../components/ui/InputField';
 import ButtonField from '../../../components/ui/ButtonField';
 import { useAuthContext } from '../hooks/useAuthContext';
 import { toast } from 'react-toastify';
-import { useLocation, useNavigate } from 'react-router';
 
 const RegisterFormField = () => {
   const { control, handleSubmit, formState: { errors } } = useForm();
   const { register } = useAuthContext();
-  const navigate = useNavigate();
-  const location = useLocation();
-  const from = location.state?.from?.pathname || "/";
 
   const onSubmit = async (data) => {
     const res = await register({ ...data });
     if (!res.success) return toast.error(res.message);
     
+    // GuestOnly redirects once the user is logged in
     toast.success('Registration successfully!');
-    navigate(from, { replace: true });
   };
 
   return (

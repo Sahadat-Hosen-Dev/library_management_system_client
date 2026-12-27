@@ -10,6 +10,7 @@ import InputField from '../../../components/ui/InputField';
 import { Controller, useForm } from 'react-hook-form';
 import ButtonField from '../../../components/ui/ButtonField';
 import { useDeleteReview, useUpdateReview } from '../hooks/useReviewMutations';
+import { useAuthContext } from '../../auth/hooks/useAuthContext';
 import { format } from 'date-fns';
 
 const EditReview=({id})=>{
@@ -36,7 +37,7 @@ const EditReview=({id})=>{
 
 
 const ReviewListItem = ({review,index,page,limit}) => {
-    const currentUser = JSON.parse(localStorage.getItem('user'));
+    const {user:currentUser}=useAuthContext()
     const [open, setOpen] = React.useState(false);
     const handleOpen = () => setOpen(true);
     const handleClose = () => setOpen(false);

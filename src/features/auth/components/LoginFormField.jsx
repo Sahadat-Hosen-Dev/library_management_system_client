@@ -4,25 +4,17 @@ import InputField from '../../../components/ui/InputField';
 import ButtonField from '../../../components/ui/ButtonField';
 import { useAuthContext } from '../hooks/useAuthContext';
 import { toast } from 'react-toastify';
-import { useLocation, useNavigate } from 'react-router';
 
 const LoginFormField = () => {
   const { control, handleSubmit, formState: { errors } } = useForm();
   const { login } = useAuthContext();
-  const navigate = useNavigate();
-  const location = useLocation();
-  const from = location.state?.from?.pathname || "/";
 
   const onSubmit = async (data) => {
     const res = await login({ ...data });
     if (!res.success) return toast.error(res.message);
 
+    // GuestOnly redirects once the user is logged in
     toast.success('Login successfully!');
-
-    res?.user?.role === 'user' &&  navigate(from, { replace: true });
-
-    res?.user?.role === 'admin' && navigate('/admin/dashboard')
-    
   };
 
   return (

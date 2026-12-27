@@ -63,6 +63,19 @@ export const AuthProvider=({children})=>{
         }
     },[state.access_token,queryClient])
 
+    // Follow a login or logout made in another tab
+    useEffect(()=>{
+        const handleStorage=({key})=>{
+            if(key!=='access_token' && key!==null) return
+
+            const {access_token}=getStoredSession()
+            dispatch(access_token ? {type:'LOGIN',payload:access_token} : {type:'LOGOUT'})
+        }
+
+        window.addEventListener('storage',handleStorage)
+        return ()=>window.removeEventListener('storage',handleStorage)
+    },[])
+
     useEffect(()=>{
         const handleExpired=()=>{
             dispatch({type:'LOGOUT'})

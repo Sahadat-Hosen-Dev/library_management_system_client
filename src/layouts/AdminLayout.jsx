@@ -1,3 +1,4 @@
+import { startTransition } from "react";
 import { Box, Button, Divider, Typography } from "@mui/material";
 import { useAuthContext } from "../features/auth/hooks/useAuthContext";
 import Grid from "@mui/material/Grid";
@@ -7,8 +8,8 @@ const Header = () => {
   const { logout } = useAuthContext();
   const navigate = useNavigate();
   const handleLogout = () => {
-    logout();
     navigate("/");
+    startTransition(logout);
   };
   return (
     <Box sx={{ display: "flex", justifyContent: "flex-end", p: 2 }}>

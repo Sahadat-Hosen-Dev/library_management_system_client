@@ -1,4 +1,5 @@
 import * as React from "react";
+import { startTransition } from "react";
 import AppBar from "@mui/material/AppBar";
 import Box from "@mui/material/Box";
 import Toolbar from "@mui/material/Toolbar";
@@ -27,6 +28,10 @@ export const Navbar = () => {
 
   const navigate = useNavigate();
 
+  const links = access_token
+    ? pages.filter((page) => page.path !== "register")
+    : pages;
+
   const handleOpenNavMenu = (event) => {
     setAnchorElNav(event.currentTarget);
   };
@@ -36,10 +41,11 @@ export const Navbar = () => {
   };
 
   const handleLogout = () => {
-    logout();
     handleCloseNavMenu();
     toast.success("Logout Successfully");
+    // Same transition as the navigation, so no guard redirects the old page first
     navigate("/");
+    startTransition(logout);
   };
 
   return (
@@ -72,7 +78,7 @@ export const Navbar = () => {
               ml: "30%",
             }}
           >
-            {pages.map((page) => (
+            {links.map((page) => (
               <NavLink
                 to={page.path}
                 key={page.element}
@@ -103,7 +109,7 @@ export const Navbar = () => {
                   textTransform: "none",
                 }}
               >
-                Logouttt
+                Logout
               </Button>
             ) : (
               <NavLink to="/login" style={{ textDecoration: "none" }}>
@@ -162,7 +168,7 @@ export const Navbar = () => {
               onClose={handleCloseNavMenu}
               sx={{ display: { xs: "block", md: "none" } }}
             >
-              {pages.map((page) => (
+              {links.map((page) => (
                 <NavLink
                   key={page.element}
                   to={page.path}
@@ -177,7 +183,7 @@ export const Navbar = () => {
 
               {access_token ? (
                 <MenuItem onClick={handleLogout}>
-                  <Typography textAlign="center">Logoutyy</Typography>
+                  <Typography textAlign="center">Logout</Typography>
                 </MenuItem>
               ) : (
                 <NavLink
