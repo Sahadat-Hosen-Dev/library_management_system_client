@@ -27,7 +27,7 @@ export const ProfileManagement = () => {
   const { control, handleSubmit } = useForm();
 
   if (isPending) return <LoadingUi />;
-  if (isError) return <ShowError />;
+  if (isError && !profileData) return <ShowError />;
 
   const handleOpen = () => setOpen(true);
   const handleClose = () => setOpen(false);

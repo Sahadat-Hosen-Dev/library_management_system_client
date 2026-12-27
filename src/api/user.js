@@ -1,60 +1,26 @@
-import axios from "axios"
+import api from "./axios";
 
-const apiUrl=import.meta.env.VITE_API_URL
+const getUserProfile = async ({ id }) => {
+  const { data } = await api.get(`/users/${id}`);
+  return data;
+};
 
+const updateProfileApi = async ({ formData, id }) => {
+  const { data } = await api.patch(`/users/${id}`, formData, { timeout: 0 });
+  return data;
+};
 
-const getUserProfile=async({token,id})=>{
+const getAllUsers = async ({ params }) => {
+  const { search, ...rest } = params;
+  const { data } = await api.get("/users", {
+    params: { ...rest, search: search || undefined },
+  });
+  return data;
+};
 
-    const {data}=await axios.get(`${apiUrl}/users/${id}`,{
-        headers:{
-            Authorization: `Bearer ${token}`
-        }
-    })
+const deleteUserApi = async ({ id }) => {
+  const { data } = await api.delete(`/users/${id}`);
+  return data;
+};
 
-    return data
-}
-
-const updateProfileApi=async({formData,token,id})=>{
-    
-    const {data}=await axios.patch(`${apiUrl}/users/${id}`,formData,{
-        headers:{
-            Authorization: `Bearer ${token}`
-        }
-    })
-
-    return data
-}
-
-const getAllUsers=async({params,token})=>{
-    const {page,limit,sort_by,sort_type,search}=params
-
-    let query=`?page=${page}&limit=${limit}&sort_type=${sort_type}&sort_by=${sort_by}`;
-
-    if(search){
-        query += `&search=${encodeURIComponent(search)}`
-    }
-    const {data}=await axios.get(`${apiUrl}/users${query}`,{
-        headers:{
-            Authorization: `Bearer ${token}`
-        }
-    })
-
-    return data;
-}
-
-const deleteUserApi=async({id,token})=>{
-    const {data}=await axios.delete(`${apiUrl}/users/${id}`,{
-        headers:{
-            Authorization: `Bearer ${token}`
-        }
-    })
-
-    return data
-}
-
-export {
-    getUserProfile,
-    updateProfileApi,
-    getAllUsers,
-    deleteUserApi
-}
+export { getUserProfile, updateProfileApi, getAllUsers, deleteUserApi };

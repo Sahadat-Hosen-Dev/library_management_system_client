@@ -20,7 +20,7 @@ export const BookManagement = () => {
   const { isPending, isError, data } = useBooks(params);
 
   if (isPending) return <SkeletonUi />;
-  if (isError) return <ShowError />;
+  if (isError && !data) return <ShowError />;
 
   const { page, totalPage } = data.pagination;
 

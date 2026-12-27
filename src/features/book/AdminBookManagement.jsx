@@ -23,7 +23,7 @@ export const AdminBookManagement = () => {
   const { isPending, isError, data } = useBooks(params);
 
   if (isPending) return <LoadingUi />;
-  if (isError) return <ShowError />;
+  if (isError && !data) return <ShowError />;
 
   const { page, limit, totalPage } = data.pagination;
 

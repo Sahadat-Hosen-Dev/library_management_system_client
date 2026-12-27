@@ -26,7 +26,7 @@ export const BookIssues=()=>{
     }
 
     if(isPending) return <LoadingUi></LoadingUi>
-    if(isError) return <ShowError></ShowError>
+    if (isError && !data) return <ShowError></ShowError>
 
     const {page,totalPage,limit}=data.pagination
 

@@ -11,7 +11,7 @@ export const BookIssueSuccess = () => {
     const { data: bookIssue, isPending, isError } = useBookIssue(id);
 
     if (isPending) return <LoadingUi />;
-    if (isError) return <ShowError />;
+    if (isError && !bookIssue) return <ShowError />;
 
     const book = bookIssue?.data?.book;
 

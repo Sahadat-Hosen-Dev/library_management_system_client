@@ -4,11 +4,11 @@ import { useAuthContext } from "../../auth/hooks/useAuthContext";
 import { profileKeys } from "./profileKeys";
 
 export const useProfile = () => {
-  const { access_token, user } = useAuthContext();
+  const { user } = useAuthContext();
 
   return useQuery({
     queryKey: profileKeys.detail(user?._id),
-    queryFn: () => getUserProfile({ token: access_token, id: user?._id }),
+    queryFn: () => getUserProfile({ id: user?._id }),
     enabled: Boolean(user?._id),
   });
 };

@@ -1,13 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
-import { useAuthContext } from "../features/auth/hooks/useAuthContext";
 
 export const useApiMutation = (apiFn, { success, failure, invalidate }) => {
   const queryClient = useQueryClient();
-  const { access_token } = useAuthContext();
 
   return useMutation({
-    mutationFn: (variables) => apiFn({ ...variables, token: access_token }),
+    mutationFn: (variables) => apiFn(variables),
     onSuccess: () => {
       toast.success(success);
       return Promise.all(
@@ -17,6 +15,10 @@ export const useApiMutation = (apiFn, { success, failure, invalidate }) => {
       );
     },
     onError: (error) => {
+      // An expired session already shows its own message
+      const sentToken = error.config?.headers?.Authorization;
+      if (error.response?.status === 401 && sentToken) return;
+
       toast.error(error.response?.data?.message || failure);
     },
   });

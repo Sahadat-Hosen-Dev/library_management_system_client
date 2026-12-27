@@ -13,7 +13,17 @@ import "react-toastify/dist/ReactToastify.css";
 import { AuthProvider } from "./features/auth/AuthProvider";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 30 * 1000,
+      // Retry network and server errors only: a 4xx will fail the same way again
+      retry: (failureCount, error) =>
+        failureCount < 2 &&
+        (!error.response || error.response.status >= 500),
+    },
+  },
+});
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

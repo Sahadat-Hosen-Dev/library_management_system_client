@@ -1,48 +1,25 @@
-import axios from "axios"
-const apiUrl=import.meta.env.VITE_API_URL
+import api from "./axios";
 
-const getReviewById=async({id,page=1,limit=10})=>{
-    const {data}=await axios.get(`${apiUrl}/books/${id}/reviews?page=${page}&limit=${limit}`)
-    return data
-}
+const getReviewById = async ({ id, page = 1, limit = 10 }) => {
+  const { data } = await api.get(`/books/${id}/reviews`, {
+    params: { page, limit },
+  });
+  return data;
+};
 
-const updateReview=async({id,content,status,token})=>{
-    const {data}=await axios.patch(`${apiUrl}/reviews/${id}`,{
-        content,
-        status
-    },{
-        headers:{
-            Authorization: `Bearer ${token}`
-        }
-    })
+const updateReview = async ({ id, content, status }) => {
+  const { data } = await api.patch(`/reviews/${id}`, { content, status });
+  return data;
+};
 
-    return data
-}
-const createReview=async({id,content,token})=>{
-    const {data}=await axios.post(`${apiUrl}/books/${id}/reviews`,{
-        content,
-    },{
-        headers:{
-            Authorization: `Bearer ${token}`
-        }
-    })
+const createReview = async ({ id, content }) => {
+  const { data } = await api.post(`/books/${id}/reviews`, { content });
+  return data;
+};
 
-    return data
-}
+const deleteReview = async ({ id }) => {
+  const { data } = await api.delete(`/reviews/${id}`);
+  return data;
+};
 
-const deleteReview=async({id,token})=>{
-    const {data}=await axios.delete(`${apiUrl}/reviews/${id}`,{
-        headers:{
-            Authorization: `Bearer ${token}`
-        }
-    })
-
-    return data
-}
-
-export {
-    getReviewById,
-    updateReview,
-    deleteReview,
-    createReview
-}
+export { getReviewById, updateReview, deleteReview, createReview };

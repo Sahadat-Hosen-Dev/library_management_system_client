@@ -1,55 +1,32 @@
-import axios from "axios";
-
-const apiUrl = import.meta.env.VITE_API_URL;
+import api from "./axios";
 
 const getBooks = async (params) => {
-  const { page, limit, sort_by, sort_type, search } = params;
-
-  let query = `?page=${page}&limit=${limit}&sort_type=${sort_type}&sort_by=${sort_by}`;
-
-  if (search) {
-    query += `&search=${encodeURIComponent(search)}`;
-  }
-
-  const { data } = await axios.get(`${apiUrl}/books${query}`);
-
+  const { search, ...rest } = params;
+  const { data } = await api.get("/books", {
+    params: { ...rest, search: search || undefined },
+  });
   return data;
 };
 
 const getBookById = async ({ id, reviews }) => {
-  let url = `${apiUrl}/books/${id}`;
-  if (reviews) {
-    url += `?expand=reviews`;
-  }
-  const { data } = await axios.get(url);
-
-  return data;
-};
-
-const deleteBookApi = async ({ id, token }) => {
-  const { data } = await axios.delete(`${apiUrl}/books/${id}`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
+  const { data } = await api.get(`/books/${id}`, {
+    params: { expand: reviews ? "reviews" : undefined },
   });
   return data;
 };
 
-const createBookApi = async ({ formData, token }) => {
-  const { data } = await axios.post(`${apiUrl}/books`, formData, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
+const deleteBookApi = async ({ id }) => {
+  const { data } = await api.delete(`/books/${id}`);
   return data;
 };
 
-const editBookApi = async ({ id, formData, token }) => {
-  const { data } = await axios.patch(`${apiUrl}/books/${id}`, formData, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
+const createBookApi = async ({ formData }) => {
+  const { data } = await api.post("/books", formData, { timeout: 0 });
+  return data;
+};
+
+const editBookApi = async ({ id, formData }) => {
+  const { data } = await api.patch(`/books/${id}`, formData, { timeout: 0 });
   return data;
 };
 

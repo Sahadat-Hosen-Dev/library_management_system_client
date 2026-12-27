@@ -3,6 +3,8 @@ import { useApiMutation } from "../../../hooks/useApiMutation";
 import { useAuthContext } from "../../auth/hooks/useAuthContext";
 import { userKeys } from "../../user/hooks/userKeys";
 import { profileKeys } from "./profileKeys";
+import { reviewKeys } from "../../review/hooks/reviewKeys";
+import { bookIssueKeys } from "../../bookIssue/hooks/bookIssueKeys";
 
 export const useUpdateProfile = () => {
   const { user } = useAuthContext();
@@ -12,7 +14,12 @@ export const useUpdateProfile = () => {
     {
       success: "Profile updated",
       failure: "Could not update profile",
-      invalidate: [profileKeys.all, userKeys.all],
+      invalidate: [
+        profileKeys.all,
+        userKeys.all,
+        reviewKeys.all,
+        bookIssueKeys.all,
+      ],
     },
   );
 };
