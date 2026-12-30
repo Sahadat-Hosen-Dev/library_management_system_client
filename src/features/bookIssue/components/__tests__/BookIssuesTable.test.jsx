@@ -1,0 +1,120 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { useAuthContext } from "../../../auth/hooks/useAuthContext";
+import { useUpdateBookIssueStatus } from "../../hooks/useBookIssueMutations";
+import BookIssuesTable from "../BookIssuesTable";
+
+vi.mock("../../../auth/hooks/useAuthContext", () => ({ useAuthContext: vi.fn() }));
+vi.mock("../../hooks/useBookIssueMutations", () => ({ useUpdateBookIssueStatus: vi.fn() }));
+vi.mock("../../../../components/shared/ModalUi", () => ({
+    default: ({ open, children }) => (open ? <div role="dialog">{children}</div> : null),
+}));
+vi.mock("../../../../components/ui/SelectField", () => ({
+    default: ({ label, options, value, size, ...props }) => (
+        <select aria-label={label} value={value ?? ""} {...props}>
+            <option value="" />
+            {options.map((option) => (
+                <option key={option.value} value={option.value}>{option.label}</option>
+            ))}
+        </select>
+    ),
+}));
+
+const updateStatus = vi.fn();
+const onDelete = vi.fn();
+const issue = (value) => ({
+    _id: "i1",
+    status: "pending",
+    createdAt: new Date(2026, 2, 15, 12).toISOString(),
+    book: { name: "Dune" },
+    user: { username: "sam" },
+    ...value,
+});
+
+const renderTable = (props) =>
+    render(<BookIssuesTable bookIssues={[issue()]} handleDeleteBookIssue={onDelete} {...props} />);
+const deleteButton = () => screen.getByTestId("DeleteIcon").closest("button");
+
+describe("BookIssuesTable", () => {
+    beforeEach(() => {
+        vi.resetAllMocks();
+        useAuthContext.mockReturnValue({ user: { role: "user" } });
+        useUpdateBookIssueStatus.mockReturnValue({ mutate: updateStatus, isPending: false });
+    });
+
+    it("should show a row for each issue with numbering for the page", () => {
+        renderTable({ page: 2, limit: 10, bookIssues: [issue(), issue({ _id: "i2" })] });
+
+        const [, first, second] = screen.getAllByRole("row");
+        expect(first).toHaveTextContent(/^11Dunesampending03\/15\/2026/);
+        expect(second).toHaveTextContent(/^12Dune/);
+    });
+
+    it("should label public_hand as own_hand", () => {
+        renderTable({ bookIssues: [issue({ status: "public_hand" })] });
+
+        expect(screen.getByRole("cell", { name: "own_hand" })).toBeInTheDocument();
+    });
+
+    it("should show a message without issues", () => {
+        // the source puts a <p> inside <tbody>, which makes React log a warning
+        renderTable({ bookIssues: [] });
+
+        expect(screen.getByText("No data!")).toBeInTheDocument();
+    });
+
+    it.each(["pending", "cancelled", "returned"])("should let a user delete a %s issue", (status) => {
+        renderTable({ bookIssues: [issue({ status })] });
+
+        fireEvent.click(deleteButton());
+
+        expect(onDelete).toHaveBeenCalledWith({ id: "i1" });
+    });
+
+    it.each(["overdue", "public_hand"])("should not let a user delete a %s issue", (status) => {
+        renderTable({ bookIssues: [issue({ status })] });
+
+        expect(deleteButton()).toBeDisabled();
+    });
+
+    it.each(["overdue", "public_hand"])("should let an admin delete a %s issue", (status) => {
+        useAuthContext.mockReturnValue({ user: { role: "admin" } });
+        renderTable({ role: "admin", bookIssues: [issue({ status })] });
+
+        fireEvent.click(deleteButton());
+
+        expect(onDelete).toHaveBeenCalledWith({ id: "i1" });
+    });
+
+    it("should only offer status updates in the admin table", () => {
+        renderTable();
+
+        expect(screen.queryByRole("button", { name: "update status" })).not.toBeInTheDocument();
+    });
+
+    it("should send the chosen status and close after success", async () => {
+        renderTable({ role: "admin" });
+        fireEvent.click(screen.getByRole("button", { name: "update status" }));
+
+        fireEvent.change(screen.getByRole("combobox", { name: "Status" }), { target: { value: "returned" } });
+        fireEvent.click(screen.getByRole("button", { name: "confirm" }));
+
+        await waitFor(() =>
+            expect(updateStatus).toHaveBeenCalledWith({ id: "i1", status: "returned" }, expect.anything())
+        );
+        expect(screen.getByRole("dialog")).toBeInTheDocument();
+
+        const [, options] = updateStatus.mock.calls[0];
+        act(() => options.onSuccess());
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    it("should disable confirm while updating", () => {
+        useUpdateBookIssueStatus.mockReturnValue({ mutate: updateStatus, isPending: true });
+        renderTable({ role: "admin" });
+
+        fireEvent.click(screen.getByRole("button", { name: "update status" }));
+
+        expect(screen.getByRole("button", { name: "confirm" })).toBeDisabled();
+    });
+});

@@ -6,7 +6,7 @@ import { useAuthContext } from '../hooks/useAuthContext';
 import { toast } from 'react-toastify';
 
 const LoginFormField = () => {
-  const { control, handleSubmit, formState: { errors } } = useForm();
+  const { control, handleSubmit, formState: { errors, isSubmitting } } = useForm();
   const { login } = useAuthContext();
 
   const onSubmit = async (data) => {
@@ -62,7 +62,7 @@ const LoginFormField = () => {
                 )}
               />
 
-              <ButtonField type="submit" fullWidth>
+              <ButtonField type="submit" fullWidth disabled={isSubmitting}>
                 Login
               </ButtonField>
             </Stack>

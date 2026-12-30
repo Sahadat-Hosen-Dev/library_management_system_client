@@ -9,6 +9,7 @@ export const useAuthContext=()=>{
     const register=async({username,email,password})=>{
         try{
             const access_token= await registerUser({username,email,password})
+            jwtDecode(access_token) // an unreadable token must not reach the reducer
 
             dispatch({
                 type: 'REGISTER',
@@ -17,7 +18,7 @@ export const useAuthContext=()=>{
 
             return {success:true}
         }catch(error){
-            return {success: false, message: error}
+            return {success: false, message: typeof error === 'string' ? error : 'Registration failed'}
         }
     }
 
@@ -31,7 +32,7 @@ export const useAuthContext=()=>{
             })
             return {success:true,user}
         }catch(error){
-            return {success: false,message: error}
+            return {success: false,message: typeof error === 'string' ? error : 'Login Failed'}
         }
     }
 
