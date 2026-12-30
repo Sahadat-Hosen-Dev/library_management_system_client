@@ -77,6 +77,36 @@ describe("EditBook", () => {
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
 
+    const book = {
+        name: "Emma",
+        authorName: "Austen",
+        summary: "Match making",
+        inStock: 2,
+        status: "available",
+        image: "emma.png",
+    };
+
+    it("should start with the book's current values", () => {
+        render(<EditBook id="b1" book={book} />);
+        openForm();
+
+        expect(screen.getByLabelText("Book Name")).toHaveValue("Emma");
+        expect(screen.getByLabelText("InStock")).toHaveValue("2");
+        expect(screen.getByLabelText("Status")).toHaveValue("available");
+        expect(screen.getByTestId("preview")).toHaveAttribute("data-src", "emma.png");
+    });
+
+    it("should send only what was changed", async () => {
+        render(<EditBook id="b1" book={book} />);
+        openForm();
+        type("Author Name", "Jane Austen");
+
+        submit();
+
+        await waitFor(() => expect(editBook).toHaveBeenCalledTimes(1));
+        expect(sentValues()).toEqual({ authorName: "Jane Austen" });
+    });
+
     it("should preview the chosen image", () => {
         render(<EditBook id="b1" />);
         openForm();

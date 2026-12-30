@@ -5,16 +5,27 @@ import ButtonField from '../../../components/ui/ButtonField';
 import { Box, Typography } from '@mui/material';
 import Grid from '@mui/material/Grid';
 import { useUpdateProfile } from '../hooks/useProfileMutations';
-const UpdateProfileForm = ({handleClose}) => {
-    const {handleSubmit,control,reset}=useForm()
+const UpdateProfileForm = ({profile,handleClose}) => {
+    const details=profile?.profile
+    const {handleSubmit,control,reset,formState:{dirtyFields}}=useForm({
+        defaultValues:{
+            username:profile?.username ?? '',
+            firstName:details?.firstName ?? '',
+            lastName:details?.lastName ?? '',
+            phone:details?.phone ?? '',
+            city:details?.city ?? '',
+            village:details?.village ?? '',
+            // a date input only accepts yyyy-mm-dd
+            dateOfBirth:details?.dateOfBirth?.slice(0,10) ?? ''
+        }
+    })
     const {mutate:updateProfile,isPending}=useUpdateProfile()
     const onSubmit=(data)=>{
         const formData = new FormData();
 
-        for (const key in data) {
-        if (data[key] !== undefined && data[key] !== null) {
+        // only what the user changed is sent
+        for (const key in dirtyFields) {
             formData.append(key, data[key]);
-        }
         }
 
         updateProfile({formData},{

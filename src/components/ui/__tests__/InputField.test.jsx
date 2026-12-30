@@ -46,4 +46,10 @@ describe("InputField", () => {
 
         expect(inputRef.current).toBe(input());
     });
+
+  it("should give a plain ref the input, as react-hook-form passes it", () => {
+    const ref = createRef();
+    render(<InputField label="Name" ref={ref} />);
+    expect(ref.current).toBe(screen.getByRole("textbox"));
+  });
 });

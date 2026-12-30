@@ -10,9 +10,13 @@ import { Box, IconButton, Typography } from "@mui/material";
 import ImageField from "../../../components/ui/ImageField";
 import { useDeleteBook } from "../hooks/useBookMutations";
 import EditBook from "./EditBook";
+import { useState } from "react";
+import ConfirmDialog from "../../../components/shared/ConfirmDialog";
 
 export const BooksTable = ({ books, page = 1, limit = 10, onDeleted }) => {
   const { mutate: deleteBook, isPending } = useDeleteBook();
+
+  const [bookToDelete, setBookToDelete] = useState(null);
 
   const handleDeleteBook = ({ id }) => {
     deleteBook({ id }, { onSuccess: () => onDeleted?.() });
@@ -83,10 +87,10 @@ export const BooksTable = ({ books, page = 1, limit = 10, onDeleted }) => {
                     gap: 1,
                   }}
                 >
-                  <EditBook id={item?._id}></EditBook>
+                  <EditBook id={item?._id} book={item}></EditBook>
                   <IconButton
                     disabled={isPending}
-                    onClick={() => handleDeleteBook({ id: item?._id })}
+                    onClick={() => setBookToDelete(item)}
                   >
                     <ClearIcon></ClearIcon>
                   </IconButton>
@@ -96,6 +100,12 @@ export const BooksTable = ({ books, page = 1, limit = 10, onDeleted }) => {
           ))}
         </TableBody>
       </Table>
+      <ConfirmDialog
+        open={Boolean(bookToDelete)}
+        message={`Delete book "${bookToDelete?.name}"?`}
+        onConfirm={() => handleDeleteBook({ id: bookToDelete._id })}
+        handleClose={() => setBookToDelete(null)}
+      />
     </TableContainer>
   );
 };

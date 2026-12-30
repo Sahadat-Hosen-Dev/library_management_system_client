@@ -10,7 +10,7 @@ import PaginationControlled from "../../components/shared/PaginationControlled";
 export const ReviewManagement = ({ id }) => {
   const [pageCount, setPageCount] = useState(1);
 
-  const { data, isPending, isError, error } = useReviews(id, {
+  const { data, isPending, isError } = useReviews(id, {
     page: pageCount,
     limit: 10,
   });

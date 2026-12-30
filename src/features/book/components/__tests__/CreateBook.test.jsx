@@ -96,14 +96,26 @@ describe("CreateBook", () => {
         type("Summary", "Sand");
         type("InStock", "3");
 
-        // the form shows no message for this field, so let validation finish
         await act(async () => submit());
+        expect(screen.getByText("Book Image is required!")).toBeInTheDocument();
         expect(createBook).not.toHaveBeenCalled();
 
         // the image was the only thing missing
         chooseImage();
         await act(async () => submit());
         expect(createBook).toHaveBeenCalledTimes(1);
+    });
+
+    it.each(["abc", "-1", "1.5"])("should not accept %s as stock", async (value) => {
+        render(<CreateBook />);
+        openForm();
+        fillForm();
+        type("InStock", value);
+
+        submit();
+
+        expect(await screen.findByText("Enter a whole number, 0 or more")).toBeInTheDocument();
+        expect(createBook).not.toHaveBeenCalled();
     });
 
     it("should preview the chosen image", () => {

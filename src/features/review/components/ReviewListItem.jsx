@@ -12,12 +12,15 @@ import ButtonField from '../../../components/ui/ButtonField';
 import { useDeleteReview, useUpdateReview } from '../hooks/useReviewMutations';
 import { useAuthContext } from '../../auth/hooks/useAuthContext';
 import { format } from 'date-fns';
+import ConfirmDialog from '../../../components/shared/ConfirmDialog';
 
-const EditReview=({id})=>{
-    const {control,handleSubmit,formState:{errors},reset}=useForm()
+const EditReview=({id,content,handleClose})=>{
+    const {control,handleSubmit,formState:{errors}}=useForm({
+        defaultValues:{review:content ?? ''}
+    })
     const {mutate:update,isPending}=useUpdateReview()
     const onSubmit=(data)=>{
-        update({id,content:data.review})
+        update({id,content:data.review},{onSuccess:handleClose})
     }
     return (
         <form onSubmit={handleSubmit(onSubmit)}>
@@ -42,6 +45,11 @@ const ReviewListItem = ({review,index,page,limit}) => {
     const handleOpen = () => setOpen(true);
     const handleClose = () => setOpen(false);
     const {mutate:deleteReview}=useDeleteReview()
+    const [confirming,setConfirming]=React.useState(false)
+    const author=review.user
+    const authorName=author?.username
+        || [author?.profile?.firstName,author?.profile?.lastName].filter(Boolean).join(' ')
+        || 'Deleted user'
     return (
         <Box sx={{display:'flex',gap:'20px',mt:8}}>
             <Typography>{(page - 1) * limit + index + 1}</Typography>
@@ -53,18 +61,24 @@ const ReviewListItem = ({review,index,page,limit}) => {
                 )
             }
             <Box sx={{display:'flex',flexDirection:'column',justifyContent:'center'}}>
-                <TextField variant='subtitle2'>{review.user.username?review.user.username: review.user.profile.firstName + ' ' + review.user.profile.lastName}</TextField>
+                <TextField variant='subtitle2'>{authorName}</TextField>
                 <TextField variant='body2'>{review.content}</TextField>
                 <Typography variant='caption'>{format(new Date(review?.createdAt), 'M/d/yyyy h:mm a')}</Typography>
             </Box>
             {
-                currentUser?._id ===review.user._id &&  (
+                author && currentUser?._id === author._id &&  (
                     <Box>
                 <IconButtonField><EditIcon onClick={handleOpen}></EditIcon></IconButtonField>
-                <IconButtonField><DeleteIcon color='warning' onClick={()=>deleteReview({id:review?._id})}></DeleteIcon></IconButtonField>
+                <IconButtonField><DeleteIcon color='warning' onClick={()=>setConfirming(true)}></DeleteIcon></IconButtonField>
                 <ModalUi open={open} handleClose={handleClose}>
-                    <EditReview id={review?._id}></EditReview>
+                    <EditReview id={review?._id} content={review?.content} handleClose={handleClose}></EditReview>
                 </ModalUi>
+                <ConfirmDialog
+                    open={confirming}
+                    message='Delete this review?'
+                    onConfirm={()=>deleteReview({id:review?._id})}
+                    handleClose={()=>setConfirming(false)}
+                />
             </Box>
                 )
             }

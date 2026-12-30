@@ -27,6 +27,16 @@ vi.mock("../../../../components/ui/InputField", () => ({
 vi.mock("../../../../components/ui/ButtonField", () => ({
     default: ({ children, disabled }) => <button disabled={disabled}>{children}</button>,
 }));
+vi.mock("../../../../components/shared/ConfirmDialog", () => ({
+    default: ({ open, message, onConfirm, handleClose }) =>
+        open ? (
+            <div role="alertdialog">
+                <p>{message}</p>
+                <button onClick={() => { handleClose(); onConfirm(); }}>Delete</button>
+                <button onClick={handleClose}>Cancel</button>
+            </div>
+        ) : null,
+}));
 
 const updateReview = vi.fn();
 const deleteReview = vi.fn();
@@ -81,10 +91,12 @@ describe("ReviewListItem", () => {
         expect(screen.queryByTestId("DeleteIcon")).not.toBeInTheDocument();
     });
 
-    it("should delete the owner's review", () => {
+    it("should delete the owner's review only after confirming", () => {
         renderItem();
 
         fireEvent.click(screen.getByTestId("DeleteIcon"));
+        expect(deleteReview).not.toHaveBeenCalled();
+        fireEvent.click(screen.getByRole("button", { name: "Delete" }));
 
         expect(deleteReview).toHaveBeenCalledWith({ id: "r1" });
     });
@@ -96,12 +108,33 @@ describe("ReviewListItem", () => {
         fireEvent.change(screen.getByRole("textbox", { name: "Review" }), { target: { value: "Even better" } });
         fireEvent.click(screen.getByRole("button", { name: "Edit" }));
 
-        await waitFor(() => expect(updateReview).toHaveBeenCalledWith({ id: "r1", content: "Even better" }));
+        await waitFor(() =>
+            expect(updateReview).toHaveBeenCalledWith({ id: "r1", content: "Even better" }, expect.anything())
+        );
+    });
+
+    it("should start with the current text and close after saving", async () => {
+        updateReview.mockImplementation((variables, { onSuccess }) => onSuccess());
+        renderItem();
+        openEdit();
+        expect(screen.getByRole("textbox", { name: "Review" })).toHaveValue("Great book");
+
+        fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+
+        await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    });
+
+    it("should show a deleted user without crashing", () => {
+        renderItem({ ...review(), user: null });
+
+        expect(screen.getByText("Deleted user")).toBeInTheDocument();
+        expect(screen.queryByTestId("DeleteIcon")).not.toBeInTheDocument();
     });
 
     it("should require text when editing", async () => {
         renderItem();
         openEdit();
+        fireEvent.change(screen.getByRole("textbox", { name: "Review" }), { target: { value: "" } });
 
         fireEvent.click(screen.getByRole("button", { name: "Edit" }));
 

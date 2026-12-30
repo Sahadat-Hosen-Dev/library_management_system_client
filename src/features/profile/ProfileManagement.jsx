@@ -10,6 +10,7 @@ import ImageField from '../../components/ui/ImageField';
 import UploadImageButton from '../../components/ui/UploadImageButton';
 import { Controller, useForm } from 'react-hook-form';
 import Grid from '@mui/material/Grid';
+import { toast } from 'react-toastify';
 
 const ProfileRow = ({ label, value }) => (
   <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1, flexWrap: 'wrap' }}>
@@ -33,8 +34,11 @@ export const ProfileManagement = () => {
   const handleClose = () => setOpen(false);
 
   const onSubmit = (data) => {
+    const file = data.profile?.[0];
+    if (!file) return toast.error('Choose an image first');
+
     const formData = new FormData();
-    formData.append('avator', data.profile[0]);
+    formData.append('avator', file);
     uploadProfileImage({ formData });
   };
 
@@ -116,7 +120,7 @@ export const ProfileManagement = () => {
 
       {/* Modal */}
       <ModalUi open={open} handleClose={handleClose}>
-        <UpdateProfile handleClose={handleClose} />
+        <UpdateProfile profile={profileData?.data} handleClose={handleClose} />
       </ModalUi>
     </Box>
   );

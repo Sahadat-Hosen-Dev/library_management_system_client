@@ -4,11 +4,11 @@ import UpdateProfileForm from './UpdateProfileForm';
 
 
 
-const UpdateProfile = ({handleClose}) => {
+const UpdateProfile = ({profile,handleClose}) => {
     return (
         <Box>
             <Typography sx={{textAlign:'center'}}>Update your profile</Typography>
-            <UpdateProfileForm handleClose={handleClose}></UpdateProfileForm>
+            <UpdateProfileForm profile={profile} handleClose={handleClose}></UpdateProfileForm>
         </Box>
     );
 };

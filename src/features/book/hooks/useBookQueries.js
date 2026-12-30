@@ -7,6 +7,7 @@ export const useBooks = (params) =>
     queryKey: bookKeys.list(params),
     queryFn: () => getBooks(params),
     placeholderData: keepPreviousData,
+    // staleTime: 2 * 60 * 1000,
   });
 
 export const useBook = (id) =>

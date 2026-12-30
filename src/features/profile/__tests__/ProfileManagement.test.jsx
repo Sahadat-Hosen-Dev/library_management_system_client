@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useProfile } from "../hooks/useProfileQueries";
 import { useUpdateProfile } from "../hooks/useProfileMutations";
 import { ProfileManagement } from "../ProfileManagement";
+import { toast } from "react-toastify";
 
 vi.mock("../hooks/useProfileQueries", () => ({ useProfile: vi.fn() }));
 vi.mock("../hooks/useProfileMutations", () => ({ useUpdateProfile: vi.fn() }));
@@ -25,6 +26,8 @@ vi.mock("../../../components/ui/UploadImageButton", () => ({
         </label>
     ),
 }));
+
+vi.mock("react-toastify", () => ({ toast: { error: vi.fn() } }));
 
 const uploadImage = vi.fn();
 const image = new File(["x"], "me.png", { type: "image/png" });
@@ -102,6 +105,15 @@ describe("ProfileManagement", () => {
         await waitFor(() => expect(uploadImage).toHaveBeenCalledTimes(1));
         const [{ formData }] = uploadImage.mock.calls[0];
         expect(formData.get("avator").name).toBe("me.png");
+    });
+
+    it("should ask for an image before uploading", async () => {
+        render(<ProfileManagement />);
+
+        fireEvent.click(screen.getByRole("button", { name: "Upload Image" }));
+
+        await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Choose an image first"));
+        expect(uploadImage).not.toHaveBeenCalled();
     });
 
     it("should disable upload while uploading", () => {

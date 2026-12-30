@@ -4,6 +4,16 @@ import { useDeleteUser } from "../../hooks/useUserMutations";
 import { UserTable } from "../UserTable";
 
 vi.mock("../../hooks/useUserMutations", () => ({ useDeleteUser: vi.fn() }));
+vi.mock("../../../../components/shared/ConfirmDialog", () => ({
+    default: ({ open, message, onConfirm, handleClose }) =>
+        open ? (
+            <div role="alertdialog">
+                <p>{message}</p>
+                <button onClick={() => { handleClose(); onConfirm(); }}>Delete</button>
+                <button onClick={handleClose}>Cancel</button>
+            </div>
+        ) : null,
+}));
 
 const users = [
     { _id: "u1", username: "sam", email: "s@b.com", role: "user", profile: { phone: "123" } },
@@ -12,6 +22,7 @@ const users = [
 
 const deleteUser = vi.fn();
 const deleteButtons = () => screen.getAllByTestId("ClearIcon").map((icon) => icon.closest("button"));
+const confirmDelete = () => fireEvent.click(screen.getByRole("button", { name: "Delete" }));
 
 describe("UserTable", () => {
     beforeEach(() => {
@@ -40,12 +51,25 @@ describe("UserTable", () => {
         expect(screen.getByText("No data!")).toBeInTheDocument();
     });
 
-    it("should delete a normal user", () => {
+    it("should delete a normal user only after confirming", () => {
         render(<UserTable users={users} />);
 
         fireEvent.click(deleteButtons()[0]);
+        expect(screen.getByText('Delete user "sam"?')).toBeInTheDocument();
+        expect(deleteUser).not.toHaveBeenCalled();
 
+        confirmDelete();
         expect(deleteUser).toHaveBeenCalledWith({ id: "u1" });
+    });
+
+    it("should keep the user when the delete is cancelled", () => {
+        render(<UserTable users={users} />);
+
+        fireEvent.click(deleteButtons()[0]);
+        fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+
+        expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+        expect(deleteUser).not.toHaveBeenCalled();
     });
 
     it("should not allow deleting an admin", () => {

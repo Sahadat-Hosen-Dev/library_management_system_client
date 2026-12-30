@@ -11,6 +11,6 @@ describe("Summary", () => {
         render(<Summary book={{ summary: "A desert planet." }} />);
 
         expect(screen.getByText("Summary")).toBeInTheDocument();
-        expect(screen.getByText(/A desert planet\./)).toBeInTheDocument();
+        expect(screen.getByText("A desert planet.")).toBeInTheDocument();
     });
 });

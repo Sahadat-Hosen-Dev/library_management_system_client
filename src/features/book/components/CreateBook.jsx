@@ -83,7 +83,10 @@ const CreateBookForm=({handleClose})=>{
                             <Controller
                                 name='inStock'
                                 control={control}
-                                rules={{required: "InStock is required!"}}
+                                rules={{
+                                    required: "InStock is required!",
+                                    pattern: {value: /^\d+$/, message: "Enter a whole number, 0 or more"}
+                                }}
                                 render={({field})=><InputField
                                     {...field}
                                     label='InStock'
@@ -109,6 +112,11 @@ const CreateBookForm=({handleClose})=>{
                                     }}
                                 >Upload Book Image</UploadImageButton>}
                             />
+                            {errors?.bookImage && (
+                                <Typography color='error' variant='caption' display='block'>
+                                    {errors.bookImage.message}
+                                </Typography>
+                            )}
 
                             {
                                 preview && (

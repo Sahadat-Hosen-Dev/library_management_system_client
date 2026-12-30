@@ -8,6 +8,16 @@ vi.mock("../EditBook", () => ({ default: ({ id }) => <span>edit {id}</span> }));
 vi.mock("../../../../components/ui/ImageField", () => ({
     default: ({ img }) => <img alt="cover" src={img} />,
 }));
+vi.mock("../../../../components/shared/ConfirmDialog", () => ({
+    default: ({ open, message, onConfirm, handleClose }) =>
+        open ? (
+            <div role="alertdialog">
+                <p>{message}</p>
+                <button onClick={() => { handleClose(); onConfirm(); }}>Delete</button>
+                <button onClick={handleClose}>Cancel</button>
+            </div>
+        ) : null,
+}));
 
 const books = [
     { _id: "b1", name: "Dune", authorName: "Herbert", status: "available", inStock: 3, image: "dune.png" },
@@ -16,6 +26,7 @@ const books = [
 
 const deleteBook = vi.fn();
 const deleteButtons = () => screen.getAllByTestId("ClearIcon").map((icon) => icon.closest("button"));
+const confirmDelete = () => fireEvent.click(screen.getByRole("button", { name: "Delete" }));
 
 describe("BooksTable", () => {
     beforeEach(() => {
@@ -48,11 +59,14 @@ describe("BooksTable", () => {
         expect(screen.getByText("No data!")).toBeInTheDocument();
     });
 
-    it("should delete the chosen book", () => {
+    it("should delete the chosen book only after confirming", () => {
         render(<BooksTable books={books} />);
 
         fireEvent.click(deleteButtons()[1]);
+        expect(screen.getByText('Delete book "Emma"?')).toBeInTheDocument();
+        expect(deleteBook).not.toHaveBeenCalled();
 
+        confirmDelete();
         expect(deleteBook).toHaveBeenCalledWith({ id: "b2" }, expect.anything());
     });
 
@@ -61,6 +75,7 @@ describe("BooksTable", () => {
         render(<BooksTable books={books} onDeleted={onDeleted} />);
 
         fireEvent.click(deleteButtons()[0]);
+        confirmDelete();
         expect(onDeleted).not.toHaveBeenCalled();
 
         const [, options] = deleteBook.mock.calls[0];

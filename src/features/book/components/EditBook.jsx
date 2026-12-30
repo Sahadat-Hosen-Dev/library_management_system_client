@@ -10,20 +10,37 @@ import { useUpdateBook } from "../hooks/useBookMutations";
 import EditIcon from "@mui/icons-material/Edit";
 import SelectField from "../../../components/ui/SelectField";
 
-const EditBookForm = ({ id, handleClose }) => {
-  const { handleSubmit, control, reset } = useForm();
+const EditBookForm = ({ id, book, handleClose }) => {
+  const {
+    handleSubmit,
+    control,
+    reset,
+    formState: { dirtyFields },
+  } = useForm({
+    defaultValues: {
+      bookName: book?.name ?? "",
+      authorName: book?.authorName ?? "",
+      summary: book?.summary ?? "",
+      inStock: book?.inStock ?? "",
+      status: book?.status ?? "",
+      bookImage: null,
+    },
+  });
 
   const [preview, setPreview] = useState(null);
   const { mutate: editBook, isPending } = useUpdateBook();
 
   const onSubmit = (data) => {
     const formData = new FormData();
-    data?.bookName && formData.append("name", data?.bookName);
-    data?.authorName && formData.append("authorName", data?.authorName);
-    data?.summary && formData.append("summary", data?.summary);
-    data?.inStock && formData.append("inStock", data?.inStock);
-    data?.bookImage && formData.append("image", data?.bookImage[0]);
-    data?.status && formData.append("status", data?.status);
+    // Only what was changed is sent, so a stale stock count is never written back
+    const changed = (name) => dirtyFields[name] && data[name] !== "";
+
+    changed("bookName") && formData.append("name", data.bookName);
+    changed("authorName") && formData.append("authorName", data.authorName);
+    changed("summary") && formData.append("summary", data.summary);
+    changed("inStock") && formData.append("inStock", data.inStock);
+    data.bookImage && formData.append("image", data.bookImage[0]);
+    changed("status") && formData.append("status", data.status);
 
     editBook(
       { id, formData },
@@ -103,7 +120,6 @@ const EditBookForm = ({ id, handleClose }) => {
               <Controller
                 name="bookImage"
                 control={control}
-                defaultValue={null}
                 render={({ field }) => (
                   <UploadImageButton
                     onChange={(e) => {
@@ -121,7 +137,7 @@ const EditBookForm = ({ id, handleClose }) => {
 
               <Box sx={{ mt: 2 }}>
                 <ImageField
-                  img={preview}
+                  img={preview || book?.image}
                   height="80px"
                   width="80px"
                   rounded="10%"
@@ -144,7 +160,7 @@ const EditBookForm = ({ id, handleClose }) => {
   );
 };
 
-const EditBook = ({ id }) => {
+const EditBook = ({ id, book }) => {
   const [open, setOpen] = useState(false);
 
   const handleOpen = () => {
@@ -160,7 +176,7 @@ const EditBook = ({ id }) => {
       </IconButton>
 
       <ModalUi open={open} handleClose={handleClose}>
-        <EditBookForm id={id} handleClose={handleClose}></EditBookForm>
+        <EditBookForm id={id} book={book} handleClose={handleClose}></EditBookForm>
       </ModalUi>
     </Box>
   );

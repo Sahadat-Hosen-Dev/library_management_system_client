@@ -19,6 +19,16 @@ vi.mock("../../../../components/ui/SelectField", () => ({
         </select>
     ),
 }));
+vi.mock("../../../../components/shared/ConfirmDialog", () => ({
+    default: ({ open, message, onConfirm, handleClose }) =>
+        open ? (
+            <div role="alertdialog">
+                <p>{message}</p>
+                <button onClick={() => { handleClose(); onConfirm(); }}>Delete</button>
+                <button onClick={handleClose}>Cancel</button>
+            </div>
+        ) : null,
+}));
 
 const updateStatus = vi.fn();
 const onDelete = vi.fn();
@@ -34,6 +44,7 @@ const issue = (value) => ({
 const renderTable = (props) =>
     render(<BookIssuesTable bookIssues={[issue()]} handleDeleteBookIssue={onDelete} {...props} />);
 const deleteButton = () => screen.getByTestId("DeleteIcon").closest("button");
+const confirmDelete = () => fireEvent.click(screen.getByRole("button", { name: "Delete" }));
 
 describe("BookIssuesTable", () => {
     beforeEach(() => {
@@ -67,6 +78,8 @@ describe("BookIssuesTable", () => {
         renderTable({ bookIssues: [issue({ status })] });
 
         fireEvent.click(deleteButton());
+        expect(onDelete).not.toHaveBeenCalled();
+        confirmDelete();
 
         expect(onDelete).toHaveBeenCalledWith({ id: "i1" });
     });
@@ -82,6 +95,7 @@ describe("BookIssuesTable", () => {
         renderTable({ role: "admin", bookIssues: [issue({ status })] });
 
         fireEvent.click(deleteButton());
+        confirmDelete();
 
         expect(onDelete).toHaveBeenCalledWith({ id: "i1" });
     });
@@ -107,6 +121,16 @@ describe("BookIssuesTable", () => {
         const [, options] = updateStatus.mock.calls[0];
         act(() => options.onSuccess());
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    it("should require a status before updating", async () => {
+        renderTable({ role: "admin" });
+        fireEvent.click(screen.getByRole("button", { name: "update status" }));
+
+        fireEvent.click(screen.getByRole("button", { name: "confirm" }));
+
+        expect(await screen.findByText("Choose a status")).toBeInTheDocument();
+        expect(updateStatus).not.toHaveBeenCalled();
     });
 
     it("should disable confirm while updating", () => {

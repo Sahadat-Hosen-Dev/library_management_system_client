@@ -7,6 +7,7 @@ vi.mock("../ReviewListItem", () => ({
         <p>{review.content} index {index} page {page} limit {limit}</p>
     ),
 }));
+vi.mock("../../../../components/shared/ShowError", () => ({ default: ({ message }) => <p role="alert">{message}</p> }));
 vi.mock("../../../../components/shared/NoData", () => ({ default: () => <p>No data</p> }));
 vi.mock("../../../../components/shared/LoadingUi", () => ({ default: () => <p>Loading</p> }));
 
@@ -15,6 +16,13 @@ describe("ReviewLists", () => {
         render(<ReviewLists reviews={[]} isLoading />);
 
         expect(screen.getByText("Loading")).toBeInTheDocument();
+        expect(screen.queryByText("No data")).not.toBeInTheDocument();
+    });
+
+    it("should show an error instead of the empty state", () => {
+        render(<ReviewLists reviews={[]} error />);
+
+        expect(screen.getByRole("alert")).toHaveTextContent("Could not load reviews");
         expect(screen.queryByText("No data")).not.toBeInTheDocument();
     });
 

@@ -55,7 +55,19 @@ describe("ReviewCreateFrom", () => {
 
         submit();
 
-        await waitFor(() => expect(createReview).toHaveBeenCalledWith({ id: "b1", content: "Great book" }));
+        await waitFor(() =>
+            expect(createReview).toHaveBeenCalledWith({ id: "b1", content: "Great book" }, expect.anything())
+        );
+    });
+
+    it("should clear the text after the review is added", async () => {
+        createReview.mockImplementation((variables, { onSuccess }) => onSuccess());
+        renderForm();
+        type("Great book");
+
+        submit();
+
+        await waitFor(() => expect(screen.getByRole("textbox", { name: "Review" })).toHaveValue(""));
     });
 
     it("should send a logged-out visitor to login", async () => {

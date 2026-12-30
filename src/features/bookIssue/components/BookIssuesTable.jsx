@@ -7,16 +7,22 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Paper from "@mui/material/Paper";
 import DeleteIcon from "@mui/icons-material/Delete";
-import { parseISO, format, addDays } from "date-fns";
+import { format } from "date-fns";
 import { useUpdateBookIssueStatus } from "../hooks/useBookIssueMutations";
 import { Box, Button, IconButton, Typography } from "@mui/material";
 import SelectField from "../../../components/ui/SelectField";
+import ConfirmDialog from "../../../components/shared/ConfirmDialog";
 import ModalUi from "../../../components/shared/ModalUi";
 import { Controller, useForm } from "react-hook-form";
 import { useAuthContext } from "../../auth/hooks/useAuthContext";
 
 const UpdateStatusForm = ({ handleClose, id }) => {
-  const { handleSubmit, control, reset } = useForm();
+  const {
+    handleSubmit,
+    control,
+    reset,
+    formState: { errors },
+  } = useForm({ defaultValues: { status: "" } });
   const { mutate: updateStatus, isPending } = useUpdateBookIssueStatus();
 
   const onSubmit = (data) => {
@@ -43,6 +49,7 @@ const UpdateStatusForm = ({ handleClose, id }) => {
           <Controller
             name="status"
             control={control}
+            rules={{ required: "Choose a status" }}
             render={({ field }) => (
               <SelectField
                 {...field}
@@ -68,6 +75,11 @@ const UpdateStatusForm = ({ handleClose, id }) => {
             confirm
           </Button>
         </Box>
+        {errors.status && (
+          <Typography color="error" variant="caption">
+            {errors.status.message}
+          </Typography>
+        )}
       </form>
     </Box>
   );
@@ -108,6 +120,7 @@ export default function BookIssuesTable({
   role = "user",
 }) {
   const { user } = useAuthContext();
+  const [issueToDelete, setIssueToDelete] = React.useState(null);
 
   return (
     <TableContainer component={Paper}>
@@ -175,7 +188,7 @@ export default function BookIssuesTable({
                       </IconButton>
                     ) : (
                       <IconButton
-                        onClick={() => handleDeleteBookIssue({ id: item?._id })}
+                        onClick={() => setIssueToDelete(item)}
                       >
                         <DeleteIcon sx={{ color: "red" }} />
                       </IconButton>
@@ -187,6 +200,12 @@ export default function BookIssuesTable({
           )}
         </TableBody>
       </Table>
+      <ConfirmDialog
+        open={Boolean(issueToDelete)}
+        message={`Delete the issue of "${issueToDelete?.book?.name}"?`}
+        onConfirm={() => handleDeleteBookIssue({ id: issueToDelete._id })}
+        handleClose={() => setIssueToDelete(null)}
+      />
     </TableContainer>
   );
 }

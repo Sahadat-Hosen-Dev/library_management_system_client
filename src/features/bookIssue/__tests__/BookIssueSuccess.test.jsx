@@ -8,13 +8,12 @@ vi.mock("../hooks/useBookIssueQueries", () => ({ useBookIssue: vi.fn() }));
 vi.mock("../../../components/shared/LoadingUi", () => ({ default: () => <p>Loading</p> }));
 vi.mock("../../../components/shared/ShowError", () => ({ default: () => <p role="alert">Error</p> }));
 
-// the same date on the issue and the book, see the source note about "Issue Date"
 const createdAt = new Date(2026, 2, 15, 12).toISOString();
 const bookIssue = {
     data: {
         status: "pending",
         createdAt,
-        book: { name: "Dune", authorName: "Herbert", image: "dune.png", createdAt },
+        book: { name: "Dune", authorName: "Herbert", image: "dune.png", createdAt: new Date(2020, 0, 1).toISOString() },
     },
 };
 
@@ -42,6 +41,13 @@ describe("BookIssueSuccess", () => {
         renderSuccess();
 
         expect(screen.getByRole("alert")).toBeInTheDocument();
+    });
+
+    it("should not crash when the book is missing", () => {
+        useBookIssue.mockReturnValue({ isPending: false, isError: false, data: { data: { status: "pending" } } });
+        renderSuccess();
+
+        expect(screen.getByText("Issue Date:").parentElement).toHaveTextContent("N/A");
     });
 
     it("should show the details of the issue from the route", () => {

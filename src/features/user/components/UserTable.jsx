@@ -9,14 +9,14 @@ import Paper from '@mui/material/Paper';
 import ClearIcon from '@mui/icons-material/Clear';
 import { useDeleteUser } from '../hooks/useUserMutations';
 import { IconButton, Typography } from '@mui/material';
+import { useState } from 'react';
+import ConfirmDialog from '../../../components/shared/ConfirmDialog';
 
 
 export const UserTable=({users,page=1,limit=10})=>{
     const {mutate:deleteUser,isPending}=useDeleteUser()
 
-    const handleDeleteUser=({id})=>{
-      deleteUser({id})
-    }
+    const [userToDelete,setUserToDelete]=useState(null)
 
   return (
     <TableContainer component={Paper}>
@@ -59,7 +59,7 @@ export const UserTable=({users,page=1,limit=10})=>{
                     <ClearIcon></ClearIcon>
                 </IconButton>
                   ):(
-                    <IconButton disabled={isPending} onClick={()=>handleDeleteUser({id:item?._id})}>
+                    <IconButton disabled={isPending} onClick={()=>setUserToDelete(item)}>
                     <ClearIcon sx={{color:'red'}}></ClearIcon>
                 </IconButton>
                   )
@@ -69,6 +69,12 @@ export const UserTable=({users,page=1,limit=10})=>{
           ))}
         </TableBody>
       </Table>
+      <ConfirmDialog
+        open={Boolean(userToDelete)}
+        message={`Delete user "${userToDelete?.username}"?`}
+        onConfirm={()=>deleteUser({id:userToDelete._id})}
+        handleClose={()=>setUserToDelete(null)}
+      />
     </TableContainer>
   );
 }

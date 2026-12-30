@@ -11,7 +11,7 @@ const ReviewCreateFrom = ({id}) => {
     const {access_token}=useAuthContext()
     const location=useLocation()
     const navigate=useNavigate()
-    const {control,handleSubmit,formState:{errors}}=useForm({
+    const {control,handleSubmit,reset,formState:{errors}}=useForm({
         defaultValues:{
             review:''
         }
@@ -24,7 +24,7 @@ const ReviewCreateFrom = ({id}) => {
         return
       }
       
-       createReview({id,content:data.review})
+       createReview({id,content:data.review},{onSuccess:()=>reset()})
     }
     return (
         <form onSubmit={handleSubmit(onSubmit)}>

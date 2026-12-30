@@ -14,6 +14,7 @@ export const BookIssueSuccess = () => {
     if (isError && !bookIssue) return <ShowError />;
 
     const book = bookIssue?.data?.book;
+    const issuedAt = bookIssue?.data?.createdAt;
 
     return (
         <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '80vh',mt:15}}>
@@ -61,7 +62,7 @@ export const BookIssueSuccess = () => {
                                             <Typography><strong>Book Name:</strong> {book?.name}</Typography>
                                             <Typography><strong>Author Name:</strong> {book?.authorName}</Typography>
                                             <Typography>
-                                                <strong>Issue Date:</strong> {format(parseISO(book?.createdAt), 'M-d-yyyy')}
+                                                <strong>Issue Date:</strong> {issuedAt ? format(parseISO(issuedAt), 'M-d-yyyy') : 'N/A'}
                                             </Typography>
                                             <Typography>
                                                 <strong>Status: </strong> 

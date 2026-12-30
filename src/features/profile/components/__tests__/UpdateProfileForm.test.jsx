@@ -62,6 +62,23 @@ describe("UpdateProfileForm", () => {
         expect(sentValues()).toEqual({ city: "Dhaka" });
     });
 
+    it("should start with the current profile and send only what was changed", async () => {
+        const current = {
+            username: "sam",
+            profile: { city: "Dhaka", dateOfBirth: "2000-01-31T00:00:00.000Z" },
+        };
+        render(<UpdateProfileForm profile={current} handleClose={handleClose} />);
+        expect(screen.getByLabelText("Username")).toHaveValue("sam");
+        expect(screen.getByLabelText("City")).toHaveValue("Dhaka");
+        expect(screen.getByLabelText("dateOfBirth")).toHaveValue("2000-01-31");
+        type("City", "Savar");
+
+        submit();
+
+        await waitFor(() => expect(updateProfile).toHaveBeenCalledTimes(1));
+        expect(sentValues()).toEqual({ city: "Savar" });
+    });
+
     it("should close after a successful update", async () => {
         updateProfile.mockImplementation((variables, { onSuccess }) => onSuccess());
         render(<UpdateProfileForm handleClose={handleClose} />);

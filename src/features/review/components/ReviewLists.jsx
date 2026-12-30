@@ -5,8 +5,9 @@ import LoadingUi from "../../../components/shared/LoadingUi";
 import ShowError from "../../../components/shared/ShowError";
 import ReviewListItem from "./ReviewListItem";
 
-const ReviewLists = ({ reviews, page, limit, isLoading }) => {
+const ReviewLists = ({ reviews, page, limit, isLoading, error }) => {
   if (isLoading) return <LoadingUi></LoadingUi>;
+  if (error) return <ShowError message="Could not load reviews" />;
 
   return (
     <Box sx={{ display: "flex", justifyContent: "center" }}>
