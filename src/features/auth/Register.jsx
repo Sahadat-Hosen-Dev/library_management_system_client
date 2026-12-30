@@ -1,17 +1,17 @@
-import { Box, Typography } from '@mui/material';
-import RegisterFormField from './components/RegisterFormField';
-import { Link } from 'react-router';
+import { Typography } from "@mui/material";
+import { Link } from "react-router";
+import AuthLayout from "./components/AuthLayout";
+import RegisterFormField from "./components/RegisterFormField";
 
-export const Register=()=>{
+export const Register = () => {
+  return (
+    <AuthLayout heading="Join our library" text="Create a free account and start borrowing.">
+      <RegisterFormField />
+      <Typography sx={{ mt: 2 }}>
+        Already have an account? <Link to="/login">Login</Link>
+      </Typography>
+    </AuthLayout>
+  );
+};
 
-    return(
-        <Box sx={{textAlign:'center',mt:20}}>
-            <RegisterFormField></RegisterFormField>
-            <Box sx={{mt:4}}>
-                <Typography>Already have an account? Please <Link to="/login">Login..</Link></Typography>
-            </Box>
-        </Box>
-    )
-}
-
-Register.displayName='Register'
+Register.displayName = "Register";

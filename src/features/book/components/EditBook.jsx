@@ -54,8 +54,10 @@ const EditBookForm = ({ id, book, handleClose }) => {
   };
   return (
     <>
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <Typography>Edit Book</Typography>
+      <form onSubmit={handleSubmit(onSubmit)} style={{ maxHeight: "70vh", overflowY: "auto" }}>
+        <Typography variant="h6" component="h2" align="center" sx={{ fontWeight: "bold", mb: 2 }}>
+          Edit Book
+        </Typography>
         <Box sx={{ flexGrow: 1 }}>
           <Grid container spacing={2}>
             <Grid size={{ xs: 12, sm: 6 }}>
@@ -63,7 +65,7 @@ const EditBookForm = ({ id, book, handleClose }) => {
                 name="bookName"
                 control={control}
                 render={({ field }) => (
-                  <InputField size="small" label="Book Name" {...field} />
+                  <InputField size="small" label="Book Name" fullWidth {...field} />
                 )}
               />
             </Grid>
@@ -72,7 +74,7 @@ const EditBookForm = ({ id, book, handleClose }) => {
                 name="authorName"
                 control={control}
                 render={({ field }) => (
-                  <InputField {...field} label="Author Name" size="small" />
+                  <InputField {...field} label="Author Name" size="small" fullWidth />
                 )}
               />
             </Grid>
@@ -84,6 +86,8 @@ const EditBookForm = ({ id, book, handleClose }) => {
                   <InputField
                     {...field}
                     label="Summary"
+                    multiline
+                    minRows={3}
                     size="small"
                     fullWidth
                   />
@@ -95,7 +99,7 @@ const EditBookForm = ({ id, book, handleClose }) => {
                 name="inStock"
                 control={control}
                 render={({ field }) => (
-                  <InputField {...field} label="InStock" size="small" />
+                  <InputField {...field} label="InStock" size="small" fullWidth />
                 )}
               />
             </Grid>
@@ -171,7 +175,7 @@ const EditBook = ({ id, book }) => {
   };
   return (
     <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
-      <IconButton onClick={handleOpen}>
+      <IconButton aria-label={`Edit ${book?.name ?? "book"}`} onClick={handleOpen}>
         <EditIcon></EditIcon>
       </IconButton>
 

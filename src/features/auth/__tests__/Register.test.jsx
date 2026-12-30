@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { Register } from "../Register";
 
+vi.mock("../components/AuthLayout", () => ({ default: ({ children }) => <div>{children}</div> }));
 vi.mock("../components/RegisterFormField", () => ({
     default: () => <div data-testid="register-form" />,
 }));

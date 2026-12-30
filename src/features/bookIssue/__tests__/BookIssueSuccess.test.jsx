@@ -59,6 +59,8 @@ describe("BookIssueSuccess", () => {
         expect(screen.getByText("Book Name:").parentElement).toHaveTextContent("Dune");
         expect(screen.getByText("Author Name:").parentElement).toHaveTextContent("Herbert");
         expect(screen.getByText("Issue Date:").parentElement).toHaveTextContent("3-15-2026");
-        expect(screen.getByText("Status:").parentElement).toHaveTextContent("pending");
+        expect(screen.getByText("Status:").parentElement).toHaveTextContent("Pending");
+        expect(screen.getByRole("link", { name: "My issued books" })).toHaveAttribute("href", "/bookIssues");
+        expect(screen.getByRole("link", { name: "Back to books" })).toHaveAttribute("href", "/");
     });
 });

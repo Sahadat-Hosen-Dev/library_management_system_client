@@ -1,17 +1,17 @@
-import { Box, Typography } from '@mui/material';
-import LoginFormField from './components/LoginFormField';
-import { Link } from 'react-router';
+import { Typography } from "@mui/material";
+import { Link } from "react-router";
+import AuthLayout from "./components/AuthLayout";
+import LoginFormField from "./components/LoginFormField";
 
-export const Login=()=>{
+export const Login = () => {
+  return (
+    <AuthLayout heading="Welcome back" text="Log in to borrow books and see your issued list.">
+      <LoginFormField />
+      <Typography sx={{ mt: 2 }}>
+        Don&apos;t have an account? <Link to="/register">Register</Link>
+      </Typography>
+    </AuthLayout>
+  );
+};
 
-    return(
-        <Box sx={{textAlign:'center',mt:20}}>
-            <LoginFormField></LoginFormField>
-            <Box sx={{mt:4}}>
-                <Typography>Not have an account? Please <Link to="/register">Register..</Link></Typography>
-            </Box>
-        </Box>
-    )
-}
-
-Login.displayName='Login'
+Login.displayName = "Login";

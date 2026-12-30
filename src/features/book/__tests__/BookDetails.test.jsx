@@ -57,6 +57,13 @@ describe("BookDetails", () => {
         expect(screen.getByText("reviews for b1")).toBeInTheDocument();
     });
 
+    it("should link back to the books", () => {
+        useBook.mockReturnValue(success);
+        renderDetails();
+
+        expect(screen.getByRole("link", { name: "Back to books" })).toHaveAttribute("href", "/");
+    });
+
     it("should keep showing earlier data when a refetch fails", () => {
         useBook.mockReturnValue({ ...success, isError: true });
         renderDetails();

@@ -4,6 +4,8 @@ import { useBooks } from "../hooks/useBookQueries";
 import { AdminBookManagement } from "../AdminBookManagement";
 
 vi.mock("../hooks/useBookQueries", () => ({ useBooks: vi.fn() }));
+// no waiting here: the delay has its own test
+vi.mock("../hooks/useDebouncedValue", () => ({ useDebouncedValue: (value) => value }));
 vi.mock("../components/CreateBook", () => ({ default: () => <p>Create book</p> }));
 vi.mock("../components/BooksTable", () => ({
     BooksTable: ({ books, page, limit, onDeleted }) => (
@@ -106,6 +108,22 @@ describe("AdminBookManagement", () => {
 
         filterBy("all");
         expect(lastParams().search).toBe("");
+    });
+
+    it("should search by the typed text, and drop it when a status is chosen", () => {
+        mockBooks();
+        render(<AdminBookManagement />);
+        goToPageTwo();
+        filterBy("available");
+        const search = screen.getByRole("searchbox", { name: "Search books" });
+
+        fireEvent.change(search, { target: { value: " dune " } });
+        expect(lastParams()).toMatchObject({ page: 1, search: "dune" });
+        expect(screen.getByRole("combobox", { name: "Filter by status" })).toHaveValue("all");
+
+        filterBy("out_of_stock");
+        expect(lastParams().search).toBe("out_of_stock");
+        expect(search).toHaveValue("");
     });
 
     it("should step back a page when its only book is deleted", () => {

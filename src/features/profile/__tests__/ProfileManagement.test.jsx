@@ -15,9 +15,6 @@ vi.mock("../../../components/shared/ModalUi", () => ({
 }));
 vi.mock("../../../components/shared/LoadingUi", () => ({ default: () => <p>Loading</p> }));
 vi.mock("../../../components/shared/ShowError", () => ({ default: () => <p role="alert">Error</p> }));
-vi.mock("../../../components/ui/ImageField", () => ({
-    default: ({ img }) => <div data-testid="avatar" data-src={img ?? ""} />,
-}));
 vi.mock("../../../components/ui/UploadImageButton", () => ({
     default: ({ onChange, children }) => (
         <label>
@@ -41,7 +38,7 @@ const profile = {
 
 const mockProfile = (value) =>
     useProfile.mockReturnValue({ data: profile, isPending: false, isError: false, ...value });
-const row = (label) => screen.getByText(`${label}:`).parentElement;
+const row = (label) => screen.getByText(label).parentElement;
 const chooseImage = () =>
     fireEvent.change(screen.getByLabelText("Choose Image"), { target: { files: [image] } });
 
@@ -81,7 +78,17 @@ describe("ProfileManagement", () => {
         expect(row("City")).toHaveTextContent("Dhaka");
         expect(row("Last Name")).toHaveTextContent("N/A");
         expect(row("Phone")).toHaveTextContent("N/A");
-        expect(screen.getByTestId("avatar")).toHaveAttribute("data-src", "old.png");
+        expect(screen.getByRole("img", { name: "sam" })).toHaveAttribute("src", "old.png");
+    });
+
+    it.each([
+        ["2000-01-31T00:00:00.000Z", "31 January 2000"],
+        ["unknown", "unknown"],
+    ])("should show the date of birth %s as %s", (dateOfBirth, shown) => {
+        mockProfile({ data: { data: { username: "sam", profile: { dateOfBirth } } } });
+        render(<ProfileManagement />);
+
+        expect(row("Date of Birth")).toHaveTextContent(shown);
     });
 
     it("should open and close the edit form", () => {
@@ -99,7 +106,7 @@ describe("ProfileManagement", () => {
         render(<ProfileManagement />);
 
         chooseImage();
-        expect(screen.getByTestId("avatar")).toHaveAttribute("data-src", "blob:preview");
+        expect(screen.getByRole("img", { name: "sam" })).toHaveAttribute("src", "blob:preview");
 
         fireEvent.click(screen.getByRole("button", { name: "Upload Image" }));
         await waitFor(() => expect(uploadImage).toHaveBeenCalledTimes(1));

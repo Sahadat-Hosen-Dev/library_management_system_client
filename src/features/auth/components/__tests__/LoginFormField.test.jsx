@@ -22,6 +22,16 @@ vi.mock("../../../../components/ui/InputField", () => ({
     ),
 }));
 
+vi.mock("../PasswordField", () => ({
+    default: ({ label, error, helperText, ...props }) => (
+        <>
+            <label htmlFor={props.name}>{label}</label>
+            <input id={props.name} type="password" aria-invalid={error} {...props} />
+            {helperText && <span>{helperText}</span>}
+        </>
+    ),
+}));
+
 vi.mock("../../../../components/ui/ButtonField", () => ({
     default: ({ children, type, disabled }) => (
         <button type={type} disabled={disabled}>{children}</button>

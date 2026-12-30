@@ -29,9 +29,9 @@ describe("BookCard", () => {
         renderCard();
 
         expect(screen.getByRole("img", { name: "Dune" })).toHaveAttribute("src", "dune.png");
-        expect(screen.getByText("Author: Frank Herbert")).toBeInTheDocument();
-        expect(screen.getByText(/In Stock:/)).toHaveTextContent("In Stock: 3");
-        expect(screen.getByText("Status: available")).toBeInTheDocument();
+        expect(screen.getByRole("heading", { name: "Dune" })).toBeInTheDocument();
+        expect(screen.getByText("by Frank Herbert")).toBeInTheDocument();
+        expect(screen.getByText("3 available")).toBeInTheDocument();
     });
 
     it("should link to the book details page", () => {
@@ -53,5 +53,6 @@ describe("BookCard", () => {
 
         expect(screen.queryByRole("link", { name: "Book Issue" })).not.toBeInTheDocument();
         expect(toast.error).toHaveBeenCalledWith("Out of Stock!");
+        expect(screen.getByText("Out of stock")).toBeInTheDocument();
     });
 });

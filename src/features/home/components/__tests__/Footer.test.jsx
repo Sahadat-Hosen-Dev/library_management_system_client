@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import Footer from "../Footer";
+
+vi.mock("../scrollBehavior", () => ({ scrollBehavior: () => "smooth" }));
 
 describe("Footer", () => {
     afterEach(() => vi.useRealTimers());
@@ -12,6 +14,16 @@ describe("Footer", () => {
         render(<Footer />);
 
         expect(screen.getByText(/2031 Public Library/)).toBeInTheDocument();
+    });
+
+    it("should scroll back to the top", () => {
+        const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+        render(<Footer />);
+
+        fireEvent.click(screen.getByRole("button", { name: "Back to top" }));
+
+        expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "smooth" });
+        scrollTo.mockRestore();
     });
 
     it("should link to the developer in a new tab", () => {

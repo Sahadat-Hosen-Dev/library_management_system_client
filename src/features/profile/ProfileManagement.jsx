@@ -1,21 +1,41 @@
-import { Box, Button, Divider, Paper, Stack, Typography } from '@mui/material';
-import React, { useState } from 'react';
-import { useProfile } from './hooks/useProfileQueries';
-import { useUpdateProfile } from './hooks/useProfileMutations';
-import ModalUi from '../../components/shared/ModalUi';
-import LoadingUi from '../../components/shared/LoadingUi';
-import ShowError from '../../components/shared/ShowError';
-import UpdateProfile from './components/UpdateProfile';
-import ImageField from '../../components/ui/ImageField';
-import UploadImageButton from '../../components/ui/UploadImageButton';
-import { Controller, useForm } from 'react-hook-form';
-import Grid from '@mui/material/Grid';
-import { toast } from 'react-toastify';
+import { useState } from "react";
+import { Avatar, Box, Button, Paper, Typography } from "@mui/material";
+import PersonIcon from "@mui/icons-material/Person";
+import EmailIcon from "@mui/icons-material/Email";
+import BadgeIcon from "@mui/icons-material/Badge";
+import CakeIcon from "@mui/icons-material/Cake";
+import LocationCityIcon from "@mui/icons-material/LocationCity";
+import HomeIcon from "@mui/icons-material/Home";
+import PhoneIcon from "@mui/icons-material/Phone";
+import { Controller, useForm } from "react-hook-form";
+import { format, isValid, parseISO } from "date-fns";
+import { toast } from "react-toastify";
+import { useProfile } from "./hooks/useProfileQueries";
+import { useUpdateProfile } from "./hooks/useProfileMutations";
+import ModalUi from "../../components/shared/ModalUi";
+import LoadingUi from "../../components/shared/LoadingUi";
+import ShowError from "../../components/shared/ShowError";
+import UpdateProfile from "./components/UpdateProfile";
+import UploadImageButton from "../../components/ui/UploadImageButton";
 
-const ProfileRow = ({ label, value }) => (
-  <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1, flexWrap: 'wrap' }}>
-    <Typography fontWeight="bold">{label}:</Typography>
-    <Typography>{value || 'N/A'}</Typography>
+// The day part only, so no time zone can move a birthday
+const formatDate = (value) => {
+  if (!value) return value;
+  const date = parseISO(value.slice(0, 10));
+  return isValid(date) ? format(date, "d MMMM yyyy") : value;
+};
+
+const Detail = ({ icon, label, value }) => (
+  <Box sx={{ display: "flex", gap: 2, p: 2, borderRadius: 2, bgcolor: "#eef8f9" }}>
+    <Box aria-hidden sx={{ color: "primary.main" }}>
+      {icon}
+    </Box>
+    <Box sx={{ minWidth: 0 }}>
+      <Typography variant="caption" color="text.secondary" component="p">
+        {label}
+      </Typography>
+      <Typography sx={{ overflowWrap: "anywhere" }}>{value || "N/A"}</Typography>
+    </Box>
   </Box>
 );
 
@@ -30,65 +50,40 @@ export const ProfileManagement = () => {
   if (isPending) return <LoadingUi />;
   if (isError && !profileData) return <ShowError />;
 
+  const user = profileData?.data;
+  const details = user?.profile;
+  const fullName = [details?.firstName, details?.lastName].filter(Boolean).join(" ");
+
   const handleOpen = () => setOpen(true);
   const handleClose = () => setOpen(false);
 
   const onSubmit = (data) => {
     const file = data.profile?.[0];
-    if (!file) return toast.error('Choose an image first');
+    if (!file) return toast.error("Choose an image first");
 
     const formData = new FormData();
-    formData.append('avator', file);
+    formData.append("avator", file);
     uploadProfileImage({ formData });
   };
 
   return (
-    <Box sx={{ mt: 15, p: { xs: 2, sm: 4 }, width: '100%'}}>
-      <Grid container spacing={4} sx={{ flexDirection: { xs: 'column-reverse', md: 'row' } }}>
-        {/* Profile Details */}
-        <Grid size={{xs:12,md:6}}>
-          <Paper elevation={3} sx={{ p: { xs: 3, sm: 5 }, borderRadius: 2 }}>
-            <Typography sx={{textAlign:'center'}} variant="h6" gutterBottom>
-              Profile Information
-            </Typography>
+    <Box sx={{ pt: 12, pb: 6, px: 2, maxWidth: 900, mx: "auto" }}>
+      <Paper elevation={3} sx={{ borderRadius: 4, overflow: "hidden" }}>
+        <Box sx={{ height: 110, background: "linear-gradient(135deg, #a6e4e7 0%, #ebcbae 100%)" }} />
 
-            <Stack spacing={2}>
-              <ProfileRow label="Username" value={profileData?.data?.username} />
-              <Divider />
-              <ProfileRow label="Email" value={profileData?.data?.email} />
-              <Divider />
-              <ProfileRow label="First Name" value={profileData?.data?.profile?.firstName} />
-              <Divider />
-              <ProfileRow label="Last Name" value={profileData?.data?.profile?.lastName} />
-              <Divider />
-              <ProfileRow label="Date of Birth" value={profileData?.data?.profile?.dateOfBirth} />
-              <Divider />
-              <ProfileRow label="City" value={profileData?.data?.profile?.city} />
-              <Divider />
-              <ProfileRow label="Village" value={profileData?.data?.profile?.village} />
-              <Divider />
-              <ProfileRow label="Phone" value={profileData?.data?.profile?.phone} />
-              <Divider />
-            </Stack>
+        <Box sx={{ px: 3, pb: 3, textAlign: "center" }}>
+          <Avatar
+            src={preview || details?.avator}
+            alt={user?.username}
+            sx={{ width: 140, height: 140, mx: "auto", mt: -9, border: "4px solid white", fontSize: 56 }}
+          />
+          <Typography variant="h4" component="h1" sx={{ fontWeight: "bold", mt: 1 }}>
+            {fullName || user?.username}
+          </Typography>
+          <Typography color="text.secondary">{user?.email}</Typography>
 
-            <Box sx={{ mt: 3, display: 'flex', justifyContent: 'center' }}>
-              <Button onClick={handleOpen} variant="contained" color="primary">
-                Edit Profile
-              </Button>
-            </Box>
-          </Paper>
-        </Grid>
-
-        {/* Profile Image Upload */}
-        <Grid size={{xs:12,md:6}} sx={{display:'flex',justifyContent:'center'}}>
-          <Paper elevation={3} sx={{ p: { xs: 3, sm: 5 }, borderRadius: 2, textAlign: 'center' ,width:'80%'}}>
-            <ImageField
-              img={preview || profileData?.data?.profile?.avator}
-              rounded="10px"
-              sx={{ width: 150, height: 150, mx: 'auto', mb: 2 }}
-            />
-
-            <form onSubmit={handleSubmit(onSubmit)}>
+          <form onSubmit={handleSubmit(onSubmit)}>
+            <Box sx={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: 1.5, mt: 2 }}>
               <Controller
                 name="profile"
                 control={control}
@@ -107,23 +102,41 @@ export const ProfileManagement = () => {
                   </UploadImageButton>
                 )}
               />
+              <Button variant="outlined" type="submit" disabled={isUploading}>
+                Upload Image
+              </Button>
+            </Box>
+          </form>
+        </Box>
+      </Paper>
 
-              <Box sx={{ mt: 2 }}>
-                <Button variant="contained" type="submit" disabled={isUploading}>
-                  Upload Image
-                </Button>
-              </Box>
-            </form>
-          </Paper>
-        </Grid>
-      </Grid>
+      <Paper elevation={3} sx={{ borderRadius: 4, p: { xs: 2, sm: 4 }, mt: 3 }}>
+        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 1, mb: 2 }}>
+          <Typography variant="h6" component="h2" sx={{ fontWeight: "bold" }}>
+            Profile Information
+          </Typography>
+          <Button onClick={handleOpen} variant="contained">
+            Edit Profile
+          </Button>
+        </Box>
 
-      {/* Modal */}
+        <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" } }}>
+          <Detail icon={<PersonIcon />} label="Username" value={user?.username} />
+          <Detail icon={<EmailIcon />} label="Email" value={user?.email} />
+          <Detail icon={<BadgeIcon />} label="First Name" value={details?.firstName} />
+          <Detail icon={<BadgeIcon />} label="Last Name" value={details?.lastName} />
+          <Detail icon={<CakeIcon />} label="Date of Birth" value={formatDate(details?.dateOfBirth)} />
+          <Detail icon={<LocationCityIcon />} label="City" value={details?.city} />
+          <Detail icon={<HomeIcon />} label="Village" value={details?.village} />
+          <Detail icon={<PhoneIcon />} label="Phone" value={details?.phone} />
+        </Box>
+      </Paper>
+
       <ModalUi open={open} handleClose={handleClose}>
-        <UpdateProfile profile={profileData?.data} handleClose={handleClose} />
+        <UpdateProfile profile={user} handleClose={handleClose} />
       </ModalUi>
     </Box>
   );
 };
 
-ProfileManagement.displayName = 'ProfileManagement';
+ProfileManagement.displayName = "ProfileManagement";

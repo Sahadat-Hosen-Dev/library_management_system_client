@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { Login } from "../Login";
 
+vi.mock("../components/AuthLayout", () => ({ default: ({ children }) => <div>{children}</div> }));
 vi.mock("../components/LoginFormField", () => ({
     default: () => <div data-testid="login-form" />,
 }));

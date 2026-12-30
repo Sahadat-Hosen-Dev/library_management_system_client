@@ -1,119 +1,92 @@
-import React from 'react';
-import InputField from '../../../components/ui/InputField';
-import { Controller, useForm } from 'react-hook-form';
-import ButtonField from '../../../components/ui/ButtonField';
-import { Box, Typography } from '@mui/material';
-import Grid from '@mui/material/Grid';
-import { useUpdateProfile } from '../hooks/useProfileMutations';
-const UpdateProfileForm = ({profile,handleClose}) => {
-    const details=profile?.profile
-    const {handleSubmit,control,reset,formState:{dirtyFields}}=useForm({
-        defaultValues:{
-            username:profile?.username ?? '',
-            firstName:details?.firstName ?? '',
-            lastName:details?.lastName ?? '',
-            phone:details?.phone ?? '',
-            city:details?.city ?? '',
-            village:details?.village ?? '',
-            // a date input only accepts yyyy-mm-dd
-            dateOfBirth:details?.dateOfBirth?.slice(0,10) ?? ''
-        }
-    })
-    const {mutate:updateProfile,isPending}=useUpdateProfile()
-    const onSubmit=(data)=>{
-        const formData = new FormData();
+import { Controller, useForm } from "react-hook-form";
+import { Box } from "@mui/material";
+import Grid from "@mui/material/Grid";
+import InputField from "../../../components/ui/InputField";
+import ButtonField from "../../../components/ui/ButtonField";
+import { useUpdateProfile } from "../hooks/useProfileMutations";
 
-        // only what the user changed is sent
-        for (const key in dirtyFields) {
-            formData.append(key, data[key]);
-        }
+// the names are the ones the API expects
+const fields = [
+  { name: "username", label: "Username" },
+  { name: "firstName", label: "First Name" },
+  { name: "lastName", label: "Last Name" },
+  { name: "phone", label: "Phone" },
+  { name: "city", label: "City" },
+  { name: "village", label: "Village" },
+  { name: "dateOfBirth", label: "Date of Birth", type: "date" },
+];
 
-        updateProfile({formData},{
-            onSuccess:()=>{
-                reset()
-                handleClose()
-            }
-        })
+const UpdateProfileForm = ({ profile, handleClose }) => {
+  const details = profile?.profile;
+  const {
+    handleSubmit,
+    control,
+    reset,
+    formState: { dirtyFields },
+  } = useForm({
+    defaultValues: {
+      username: profile?.username ?? "",
+      firstName: details?.firstName ?? "",
+      lastName: details?.lastName ?? "",
+      phone: details?.phone ?? "",
+      city: details?.city ?? "",
+      village: details?.village ?? "",
+      // a date input only accepts yyyy-mm-dd
+      dateOfBirth: details?.dateOfBirth?.slice(0, 10) ?? "",
+    },
+  });
+  const { mutate: updateProfile, isPending } = useUpdateProfile();
+
+  const onSubmit = (data) => {
+    const formData = new FormData();
+
+    // only what the user changed is sent
+    for (const key in dirtyFields) {
+      formData.append(key, data[key]);
     }
 
-    return (
-        <>
-            <form onSubmit={handleSubmit(onSubmit)}>
-
-                 <Box sx={{ flexGrow: 1,mt:5}}>
-                    <Grid container spacing={2}>
-                        <Grid sx={{display:'flex',justifyContent:'center'}} size={{xs:12,sm:6,md:6}}>
-                        <Controller 
-                    name='username'
-                    control={control}
-                    render={({field})=><InputField size='small' label='Username' type='text' name='username'  {...field}/>}
-                />
-                        </Grid>
-
-                        <Grid sx={{display:'flex',justifyContent:'center'}} size={{xs:12,sm:6,md:6}}>
-                        <Controller
-                        name='firstName'
-                        control={control}
-                        render={({field})=><InputField size='small' label='First Name' type='text' name='firstname' {...field} />}
-                    
-                    />
-                        </Grid>
-
-                        <Grid sx={{display:'flex',justifyContent:'center'}} size={{xs:12,sm:6,md:6}}>
-                        <Controller
-                        name='lastName'
-                        control={control}
-                        render={({field})=><InputField size='small' label='Last Name' type='text' name='lastName' {...field} />}
-                    
-                    />
-                        </Grid>
-
-                        <Grid sx={{display:'flex',justifyContent:'center'}} size={{xs:12,sm:6,md:6}}>
-                            <Controller
-                        name='phone'
-                        control={control}
-                        render={({field})=><InputField size='small' label='Phone' type='text' name='phone' {...field} />}
-                    
-                    />
-                        </Grid>
-
-                        <Grid sx={{display:'flex',justifyContent:'center'}} size={{xs:12,sm:6,md:6}}>
-                        <Controller
-                        name='city'
-                        control={control}
-                        render={({field})=><InputField size='small' label='City' type='text' name='city' {...field} />}
-                    
-                    />
-                        </Grid>
-                        <Grid sx={{display:'flex',justifyContent:'center'}} size={{xs:12,sm:6,md:6}}>
-                        <Controller
-                        name='village'
-                        control={control}
-                        render={({field})=><InputField size='small' label='Village' type='text' name='village' {...field} />}
-                    
-                    />
-                        </Grid>
-
-                        <Grid sx={{display:'flex',justifyContent:'center'}} size={{xs:12,sm:6,md:6}}>
-                            <Box>
-                                <Typography>Date of Birth</Typography>
-                    <Controller
-                        name='dateOfBirth'
-                        control={control}
-                        render={({field})=><InputField size='small' label='' type='date' name='dateOfBirth' {...field} />}
-                    
-                    />
-                            </Box>
-                        </Grid>
-                    </Grid>
-                </Box>
-
-               <Box sx={{mt:2,textAlign:'center'}}>
-                    <ButtonField size='small' disabled={isPending}>submit</ButtonField>
-               </Box>
-            </form>
-        </>
+    updateProfile(
+      { formData },
+      {
+        onSuccess: () => {
+          reset();
+          handleClose();
+        },
+      },
     );
+  };
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)}>
+      <Grid container spacing={2} sx={{ mt: 2 }}>
+        {fields.map(({ name, label, type = "text" }) => (
+          <Grid key={name} size={{ xs: 12, sm: name === "dateOfBirth" ? 12 : 6 }}>
+            <Controller
+              name={name}
+              control={control}
+              render={({ field }) => (
+                <InputField
+                  {...field}
+                  label={label}
+                  type={type}
+                  size="small"
+                  fullWidth
+                  // a date input shows its own placeholder, so the label stays above it
+                  slotProps={type === "date" ? { inputLabel: { shrink: true } } : undefined}
+                />
+              )}
+            />
+          </Grid>
+        ))}
+      </Grid>
+
+      <Box sx={{ mt: 3, textAlign: "center" }}>
+        <ButtonField color="primary" disabled={isPending}>
+          Save changes
+        </ButtonField>
+      </Box>
+    </form>
+  );
 };
 
 export default UpdateProfileForm;

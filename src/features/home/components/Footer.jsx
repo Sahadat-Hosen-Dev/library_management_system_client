@@ -1,5 +1,6 @@
 import React from 'react';
-import { Box, Container, Typography, Link } from '@mui/material';
+import { Box, Container, Typography, Link, Button } from '@mui/material';
+import { scrollBehavior } from './scrollBehavior';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -17,6 +18,16 @@ const Footer = () => {
       }}
     >
       <Container maxWidth="md">
+        <Button
+          variant="outlined"
+          color="inherit"
+          size="small"
+          sx={{ mb: 2 }}
+          onClick={() => window.scrollTo({ top: 0, behavior: scrollBehavior() })}
+        >
+          Back to top
+        </Button>
+
         <Typography variant="body1">
           © {currentYear} Public Library. All rights reserved.
         </Typography>

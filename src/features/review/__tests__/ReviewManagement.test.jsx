@@ -5,8 +5,8 @@ import { ReviewManagement } from "../ReviewManagement";
 
 vi.mock("../hooks/useReviewQueries", () => ({ useReviews: vi.fn() }));
 vi.mock("../components/ReviewLists", () => ({
-    default: ({ reviews, page, limit, isLoading }) => (
-        <p>list {reviews.length} page {page} limit {limit} loading {String(isLoading)}</p>
+    default: ({ reviews, isLoading, error }) => (
+        <p>list {reviews.length} loading {String(isLoading)} error {String(Boolean(error))}</p>
     ),
 }));
 vi.mock("../components/ReviewCreateFrom", () => ({ default: ({ id }) => <p>create for {id}</p> }));
@@ -41,7 +41,7 @@ describe("ReviewManagement", () => {
 
         expect(useReviews).toHaveBeenLastCalledWith("b1", { page: 1, limit: 10 });
         expect(screen.getByText("create for b1")).toBeInTheDocument();
-        expect(screen.getByText("list 1 page 1 limit 10 loading false")).toBeInTheDocument();
+        expect(screen.getByText("list 1 loading false error false")).toBeInTheDocument();
         expect(screen.queryByRole("button")).not.toBeInTheDocument();
     });
 
@@ -49,7 +49,46 @@ describe("ReviewManagement", () => {
         useReviews.mockReturnValue({ isPending: true });
         render(<ReviewManagement id="b1" />);
 
-        expect(screen.getByText(/list 0 .* loading true/)).toBeInTheDocument();
+        expect(screen.getByText(/list 0 loading true/)).toBeInTheDocument();
+    });
+
+    const failure = (status, data) => ({
+        isPending: false,
+        isError: true,
+        error: { response: { status } },
+        data,
+    });
+
+    it("should show how many reviews there are", () => {
+        const result = success(1);
+        result.data.pagination.totalItems = 1;
+        useReviews.mockReturnValue(result);
+        render(<ReviewManagement id="b1" />);
+
+        expect(screen.getByText("1 review")).toBeInTheDocument();
+    });
+
+    it("should treat 404 as no reviews, even with earlier data", () => {
+        useReviews.mockReturnValue(failure(404, success(1).data));
+        render(<ReviewManagement id="b1" />);
+
+        expect(screen.getByText("list 0 loading false error false")).toBeInTheDocument();
+    });
+
+    it("should report any other failure", () => {
+        useReviews.mockReturnValue(failure(500));
+        render(<ReviewManagement id="b1" />);
+
+        expect(screen.getByText("list 0 loading false error true")).toBeInTheDocument();
+    });
+
+    it("should step back from a page that has no reviews left", () => {
+        useReviews.mockImplementation((id, { page }) => (page === 2 ? failure(404) : success(3)));
+        render(<ReviewManagement id="b1" />);
+
+        fireEvent.click(screen.getByRole("button", { name: "page 1 of 3" }));
+
+        expect(useReviews).toHaveBeenLastCalledWith("b1", { page: 1, limit: 10 });
     });
 
     it("should request the chosen page", () => {

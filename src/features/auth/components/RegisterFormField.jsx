@@ -1,6 +1,7 @@
-import { Box, Card, CardContent, Typography, Stack } from '@mui/material';
+import { Box, Typography, Stack } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import InputField from '../../../components/ui/InputField';
+import PasswordField from './PasswordField';
 import ButtonField from '../../../components/ui/ButtonField';
 import { useAuthContext } from '../hooks/useAuthContext';
 import { toast } from 'react-toastify';
@@ -18,71 +19,66 @@ const RegisterFormField = () => {
   };
 
   return (
-    <Box sx={{ minHeight: '60vh', display: 'flex', justifyContent: 'center'}}>
-      <Card sx={{ width: '100%', maxWidth: 450, boxShadow: 3 }}>
-        <CardContent>
-          <Typography variant="h5" align="center" gutterBottom fontWeight={600}>
-            Register Now
-          </Typography>
+    <Box>
+      <Typography variant="h5" align="center" gutterBottom fontWeight={600}>
+        Register Now
+      </Typography>
 
-          <form onSubmit={handleSubmit(onSubmit)}>
-            <Stack spacing={3}>
-              <Controller
-                name="username"
-                control={control}
-                rules={{ required: 'Username is required' }}
-                render={({ field }) => (
-                  <InputField
-                    label="Username"
-                    error={!!errors.username}
-                    helperText={errors.username?.message}
-                    {...field}
-                  />
-                )}
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <Stack spacing={3}>
+          <Controller
+            name="username"
+            control={control}
+            rules={{ required: 'Username is required' }}
+            render={({ field }) => (
+              <InputField
+                label="Username"
+                error={!!errors.username}
+                helperText={errors.username?.message}
+                {...field}
               />
+            )}
+          />
 
-              <Controller
-                name="email"
-                control={control}
-                rules={{
-                  required: 'Email is required',
-                  pattern: {
-                    value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                    message: 'Invalid email address',
-                  },
-                }}
-                render={({ field }) => (
-                  <InputField
-                    label="Email"
-                    error={!!errors.email}
-                    helperText={errors.email?.message}
-                    {...field}
-                  />
-                )}
+          <Controller
+            name="email"
+            control={control}
+            rules={{
+              required: 'Email is required',
+              pattern: {
+                value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                message: 'Invalid email address',
+              },
+            }}
+            render={({ field }) => (
+              <InputField
+                label="Email"
+                error={!!errors.email}
+                helperText={errors.email?.message}
+                {...field}
               />
+            )}
+          />
 
-              <Controller
-                name="password"
-                control={control}
-                rules={{ required: 'Password is required' }}
-                render={({ field }) => (
-                  <InputField
-                    label="Password"
-                    type="password"
-                    error={!!errors.password}
-                    helperText={errors.password?.message}
-                    {...field}
-                  />
-                )}
+          <Controller
+            name="password"
+            control={control}
+            rules={{ required: 'Password is required' }}
+            render={({ field }) => (
+              <PasswordField
+                label="Password"
+                error={!!errors.password}
+                helperText={errors.password?.message}
+                {...field}
               />
+            )}
+          />
 
-              <ButtonField type="submit" fullWidth disabled={isSubmitting}>
-                Register
-              </ButtonField>
-            </Stack>
-          </form>
-        </CardContent>
-      </Card>
+          <ButtonField type="submit" color="primary" fullWidth disabled={isSubmitting}>
+            Register
+          </ButtonField>
+        </Stack>
+      </form>
     </Box>
   );
 };

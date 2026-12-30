@@ -9,6 +9,8 @@ import { BookIssueFrom } from "../BookIssueFrom";
 vi.mock("../../book/hooks/useBookQueries", () => ({ useBook: vi.fn() }));
 vi.mock("../../auth/hooks/useAuthContext", () => ({ useAuthContext: vi.fn() }));
 vi.mock("../hooks/useBookIssueMutations", () => ({ useCreateBookIssue: vi.fn() }));
+vi.mock("../../../components/shared/LoadingUi", () => ({ default: () => <p>Loading</p> }));
+vi.mock("../../../components/shared/ShowError", () => ({ default: () => <p role="alert">Error</p> }));
 
 const createBookIssue = vi.fn();
 const book = { name: "Dune", authorName: "Herbert", image: "dune.png" };
@@ -79,6 +81,34 @@ describe("BookIssueFrom", () => {
         confirm();
 
         expect(screen.getByText("Success i1")).toBeInTheDocument();
+    });
+
+    it("should show loading", () => {
+        useBook.mockReturnValue({ isPending: true });
+        renderForm();
+
+        expect(screen.getByText("Loading")).toBeInTheDocument();
+    });
+
+    it("should show an error when the book cannot be loaded", () => {
+        useBook.mockReturnValue({ isPending: false, isError: true });
+        renderForm();
+
+        expect(screen.getByRole("alert")).toBeInTheDocument();
+    });
+
+    it("should not allow requesting a book that is out of stock", () => {
+        useBook.mockReturnValue({ data: { data: { ...book, inStock: 0 } } });
+        renderForm();
+
+        expect(screen.getByRole("button", { name: "Confirm" })).toBeDisabled();
+        expect(screen.getByText("All copies are borrowed right now.")).toBeInTheDocument();
+    });
+
+    it("should link back to the book on Cancel", () => {
+        renderForm();
+
+        expect(screen.getByRole("link", { name: "Cancel" })).toHaveAttribute("href", "/bookDetails/b1");
     });
 
     it("should disable confirm while issuing", () => {

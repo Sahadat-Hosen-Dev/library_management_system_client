@@ -8,7 +8,7 @@ import ReviewCreateFrom from "../ReviewCreateFrom";
 vi.mock("../../../auth/hooks/useAuthContext", () => ({ useAuthContext: vi.fn() }));
 vi.mock("../../hooks/useReviewMutations", () => ({ useCreateReview: vi.fn() }));
 vi.mock("../../../../components/ui/InputField", () => ({
-    default: ({ label, error, helperText, size, ...props }) => (
+    default: ({ label, error, helperText, fullWidth, multiline, minRows, ...props }) => (
         <>
             <input aria-label={label} aria-invalid={error} {...props} />
             {helperText && <span>{helperText}</span>}
@@ -79,6 +79,16 @@ describe("ReviewCreateFrom", () => {
 
         expect(await screen.findByText("Login, from /bookDetails/b1")).toBeInTheDocument();
         expect(createReview).not.toHaveBeenCalled();
+    });
+
+    it("should warn only visitors that they need to log in", () => {
+        const { unmount } = renderForm();
+        expect(screen.queryByText("You will be asked to log in.")).not.toBeInTheDocument();
+        unmount();
+
+        useAuthContext.mockReturnValue({ access_token: null });
+        renderForm();
+        expect(screen.getByText("You will be asked to log in.")).toBeInTheDocument();
     });
 
     it("should disable the button while creating", () => {

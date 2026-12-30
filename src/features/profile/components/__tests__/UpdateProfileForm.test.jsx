@@ -5,8 +5,8 @@ import UpdateProfileForm from "../UpdateProfileForm";
 
 vi.mock("../../hooks/useProfileMutations", () => ({ useUpdateProfile: vi.fn() }));
 vi.mock("../../../../components/ui/InputField", () => ({
-    default: ({ label, size, ...props }) => (
-        <input aria-label={label || props.name} {...props} />
+    default: ({ label, size, fullWidth, slotProps, ...props }) => (
+        <input aria-label={label} {...props} />
     ),
 }));
 vi.mock("../../../../components/ui/ButtonField", () => ({
@@ -18,7 +18,7 @@ const handleClose = vi.fn();
 
 const type = (label, value) =>
     fireEvent.change(screen.getByLabelText(label), { target: { value } });
-const submit = () => fireEvent.click(screen.getByRole("button", { name: "submit" }));
+const submit = () => fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
 const sentValues = () => Object.fromEntries(updateProfile.mock.calls[0][0].formData);
 
 describe("UpdateProfileForm", () => {
@@ -35,7 +35,7 @@ describe("UpdateProfileForm", () => {
         type("Phone", "123");
         type("City", "Dhaka");
         type("Village", "Savar");
-        type("dateOfBirth", "2000-01-31");
+        type("Date of Birth", "2000-01-31");
 
         submit();
 
@@ -70,7 +70,7 @@ describe("UpdateProfileForm", () => {
         render(<UpdateProfileForm profile={current} handleClose={handleClose} />);
         expect(screen.getByLabelText("Username")).toHaveValue("sam");
         expect(screen.getByLabelText("City")).toHaveValue("Dhaka");
-        expect(screen.getByLabelText("dateOfBirth")).toHaveValue("2000-01-31");
+        expect(screen.getByLabelText("Date of Birth")).toHaveValue("2000-01-31");
         type("City", "Savar");
 
         submit();
@@ -92,6 +92,6 @@ describe("UpdateProfileForm", () => {
         useUpdateProfile.mockReturnValue({ mutate: updateProfile, isPending: true });
         render(<UpdateProfileForm handleClose={handleClose} />);
 
-        expect(screen.getByRole("button", { name: "submit" })).toBeDisabled();
+        expect(screen.getByRole("button", { name: "Save changes" })).toBeDisabled();
     });
 });

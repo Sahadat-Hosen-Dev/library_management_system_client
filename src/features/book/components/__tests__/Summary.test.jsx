@@ -7,6 +7,12 @@ vi.mock("../../../../components/ui/TextField", () => ({
 }));
 
 describe("Summary", () => {
+    it("should say when there is no summary", () => {
+        render(<Summary book={{}} />);
+
+        expect(screen.getByText("No summary yet.")).toBeInTheDocument();
+    });
+
     it("should show the heading and the book summary", () => {
         render(<Summary book={{ summary: "A desert planet." }} />);
 

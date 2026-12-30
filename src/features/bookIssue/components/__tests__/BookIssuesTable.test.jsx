@@ -57,21 +57,33 @@ describe("BookIssuesTable", () => {
         renderTable({ page: 2, limit: 10, bookIssues: [issue(), issue({ _id: "i2" })] });
 
         const [, first, second] = screen.getAllByRole("row");
-        expect(first).toHaveTextContent(/^11Dunesampending03\/15\/2026/);
+        expect(first).toHaveTextContent(/^11DunePending03\/15\/2026/);
         expect(second).toHaveTextContent(/^12Dune/);
     });
 
-    it("should label public_hand as own_hand", () => {
+    it("should label public_hand as Own hand", () => {
         renderTable({ bookIssues: [issue({ status: "public_hand" })] });
 
-        expect(screen.getByRole("cell", { name: "own_hand" })).toBeInTheDocument();
+        expect(screen.getByRole("cell", { name: "Own hand" })).toBeInTheDocument();
     });
 
     it("should show a message without issues", () => {
-        // the source puts a <p> inside <tbody>, which makes React log a warning
         renderTable({ bookIssues: [] });
 
-        expect(screen.getByText("No data!")).toBeInTheDocument();
+        expect(screen.getByText("No book issues found")).toBeInTheDocument();
+    });
+
+    it("should show the borrower only to admins, and the author to users", () => {
+        const rows = [issue({ book: { name: "Dune", authorName: "Herbert" } })];
+        const { unmount } = renderTable({ bookIssues: rows });
+        expect(screen.queryByRole("columnheader", { name: "Borrower" })).not.toBeInTheDocument();
+        expect(screen.getByText("Herbert")).toBeInTheDocument();
+        unmount();
+
+        renderTable({ role: "admin", bookIssues: rows });
+        expect(screen.getByRole("columnheader", { name: "Borrower" })).toBeInTheDocument();
+        expect(screen.getByRole("cell", { name: "sam" })).toBeInTheDocument();
+        expect(screen.queryByText("Herbert")).not.toBeInTheDocument();
     });
 
     it.each(["pending", "cancelled", "returned"])("should let a user delete a %s issue", (status) => {

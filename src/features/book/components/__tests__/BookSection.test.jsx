@@ -4,7 +4,6 @@ import { MemoryRouter } from "react-router";
 import BookSection from "../BookSection";
 
 vi.mock("../Summary", () => ({ default: ({ book }) => <p>summary of {book.name}</p> }));
-vi.mock("react-toastify", () => ({ toast: { error: vi.fn() } }));
 
 const book = {
     _id: "b1",
@@ -22,17 +21,15 @@ const renderSection = (value) =>
         </MemoryRouter>
     );
 
-const line = (label) => screen.getByText(label).parentElement;
-
 describe("BookSection", () => {
     it("should show the book details", () => {
         renderSection(book);
 
         expect(screen.getByRole("img", { name: "Dune" })).toHaveAttribute("src", "dune.png");
-        expect(line("Book Name:")).toHaveTextContent("Dune");
-        expect(line("Author:")).toHaveTextContent("Frank Herbert");
-        expect(line("Status:")).toHaveTextContent("available");
-        expect(line("In Stock:")).toHaveTextContent("3");
+        expect(screen.getByRole("heading", { level: 1, name: "Dune" })).toBeInTheDocument();
+        expect(screen.getByText("by Frank Herbert")).toBeInTheDocument();
+        expect(screen.getByText("3 available")).toBeInTheDocument();
+        expect(screen.getByText("Status: available")).toBeInTheDocument();
     });
 
     it("should pass the book to the summary", () => {
@@ -44,10 +41,10 @@ describe("BookSection", () => {
     it("should show fallbacks for missing details", () => {
         renderSection({});
 
-        expect(line("Book Name:")).toHaveTextContent("Unknown Title");
-        expect(line("Author:")).toHaveTextContent("Unknown Author");
-        expect(line("Status:")).toHaveTextContent("N/A");
-        expect(line("In Stock:")).toHaveTextContent("0");
+        expect(screen.getByRole("heading", { level: 1, name: "Unknown Title" })).toBeInTheDocument();
+        expect(screen.getByText("by Unknown Author")).toBeInTheDocument();
+        expect(screen.getByText("Out of stock")).toBeInTheDocument();
+        expect(screen.queryByText(/Status:/)).not.toBeInTheDocument();
     });
 
     it("should link to the issue form when in stock", () => {
@@ -61,5 +58,6 @@ describe("BookSection", () => {
 
         expect(screen.getByRole("button", { name: "Book Issue" })).toBeDisabled();
         expect(screen.queryByRole("link", { name: "Book Issue" })).not.toBeInTheDocument();
+        expect(screen.getByText("All copies are borrowed right now.")).toBeInTheDocument();
     });
 });

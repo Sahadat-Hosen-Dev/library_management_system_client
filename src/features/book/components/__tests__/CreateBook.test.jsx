@@ -14,7 +14,7 @@ vi.mock("../../../../components/shared/ModalUi", () => ({
         ) : null,
 }));
 vi.mock("../../../../components/ui/InputField", () => ({
-    default: ({ label, error, helperText, size, fullWidth, ...props }) => (
+    default: ({ label, error, helperText, size, fullWidth, multiline, minRows, ...props }) => (
         <>
             <label htmlFor={props.name}>{label}</label>
             <input id={props.name} aria-invalid={error} {...props} />

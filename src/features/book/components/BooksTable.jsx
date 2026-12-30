@@ -1,99 +1,96 @@
-import Table from "@mui/material/Table";
-import TableBody from "@mui/material/TableBody";
-import TableCell from "@mui/material/TableCell";
-import TableContainer from "@mui/material/TableContainer";
-import TableHead from "@mui/material/TableHead";
-import TableRow from "@mui/material/TableRow";
-import Paper from "@mui/material/Paper";
-import ClearIcon from "@mui/icons-material/Clear";
-import { Box, IconButton, Typography } from "@mui/material";
+import { useState } from "react";
+import {
+  Box,
+  Chip,
+  IconButton,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Tooltip,
+  Typography,
+} from "@mui/material";
+import DeleteIcon from "@mui/icons-material/Delete";
 import ImageField from "../../../components/ui/ImageField";
+import ConfirmDialog from "../../../components/shared/ConfirmDialog";
+import { tableContainerSx, tableHeadSx } from "../../../components/shared/tableStyles";
 import { useDeleteBook } from "../hooks/useBookMutations";
 import EditBook from "./EditBook";
-import { useState } from "react";
-import ConfirmDialog from "../../../components/shared/ConfirmDialog";
 
 export const BooksTable = ({ books, page = 1, limit = 10, onDeleted }) => {
   const { mutate: deleteBook, isPending } = useDeleteBook();
-
   const [bookToDelete, setBookToDelete] = useState(null);
 
   const handleDeleteBook = ({ id }) => {
     deleteBook({ id }, { onSuccess: () => onDeleted?.() });
   };
+
   return (
-    <TableContainer component={Paper}>
-      <Table sx={{ minWidth: 650 }} size="small" aria-label="a dense table">
+    <TableContainer sx={tableContainerSx}>
+      <Table sx={{ minWidth: 650 }} aria-label="books">
         <TableHead>
-          <TableRow sx={{ bgcolor: "gray" }}>
-            <TableCell sx={{ color: "white", width: "10%" }} align="center">
-              No.
-            </TableCell>
-            <TableCell sx={{ color: "white", width: "10%" }} align="center">
-              Image
-            </TableCell>
-            <TableCell sx={{ color: "white", width: "30%" }} align="center">
-              Book Name
-            </TableCell>
-            <TableCell sx={{ color: "white", width: "30%" }} align="center">
-              Author Name
-            </TableCell>
-            <TableCell sx={{ color: "white", width: "10%" }} align="center">
-              Status
-            </TableCell>
-            <TableCell sx={{ color: "white", width: "20%" }} align="center">
-              In Stock
-            </TableCell>
-            <TableCell sx={{ color: "white", width: "10%" }} align="center">
-              Action
-            </TableCell>
+          <TableRow sx={tableHeadSx}>
+            <TableCell>No.</TableCell>
+            <TableCell>Book</TableCell>
+            <TableCell align="center">In Stock</TableCell>
+            <TableCell align="center">Status</TableCell>
+            <TableCell align="right">Action</TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
           {books?.length === 0 && (
-            <Typography sx={{ p: 2 }}>No data!</Typography>
+            <TableRow>
+              <TableCell colSpan={5} align="center" sx={{ py: 6, color: "text.secondary" }}>
+                No books found
+              </TableCell>
+            </TableRow>
           )}
           {books?.map((item, index) => (
-            <TableRow
-              key={item?._id}
-              sx={{
-                "&:last-child td, &:last-child th": { border: 0 },
-                height: "2px",
-              }}
-            >
-              <TableCell component="th" scope="row">
-                {(page - 1) * limit + index + 1}
+            <TableRow key={item?._id} hover sx={{ "&:last-child td": { border: 0 } }}>
+              <TableCell>{(page - 1) * limit + index + 1}</TableCell>
+              <TableCell>
+                <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+                  <ImageField
+                    title={item?.name}
+                    img={item?.image}
+                    height="60px"
+                    width="44px"
+                    rounded="6px"
+                    sx={{ objectFit: "cover", bgcolor: "#eef8f9" }}
+                  ></ImageField>
+                  <Box>
+                    <Typography sx={{ fontWeight: 500 }}>{item?.name}</Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      {item?.authorName}
+                    </Typography>
+                  </Box>
+                </Box>
               </TableCell>
-
-              <TableCell align="center">
-                <ImageField
-                  img={item?.image}
-                  height="50px"
-                  width="50px"
-                  rounded="50%"
-                ></ImageField>
-              </TableCell>
-              <TableCell align="center">{item?.name}</TableCell>
-              <TableCell align="center">{item?.authorName}</TableCell>
-              <TableCell align="center">{item?.status}</TableCell>
               <TableCell align="center">{item?.inStock}</TableCell>
-
               <TableCell align="center">
-                <Box
-                  sx={{
-                    display: "flex",
-                    justifyContent: "center",
-                    alignItems: "center",
-                    gap: 1,
-                  }}
-                >
+                <Chip
+                  size="small"
+                  label={item?.status === "out_of_stock" ? "Out of stock" : "Available"}
+                  color={item?.status === "out_of_stock" ? "error" : "success"}
+                />
+              </TableCell>
+              <TableCell align="right">
+                <Box sx={{ display: "flex", justifyContent: "flex-end", alignItems: "center" }}>
                   <EditBook id={item?._id} book={item}></EditBook>
-                  <IconButton
-                    disabled={isPending}
-                    onClick={() => setBookToDelete(item)}
-                  >
-                    <ClearIcon></ClearIcon>
-                  </IconButton>
+                  <Tooltip title="Delete">
+                    <span>
+                      <IconButton
+                        aria-label={`Delete ${item?.name}`}
+                        color="error"
+                        disabled={isPending}
+                        onClick={() => setBookToDelete(item)}
+                      >
+                        <DeleteIcon />
+                      </IconButton>
+                    </span>
+                  </Tooltip>
                 </Box>
               </TableCell>
             </TableRow>

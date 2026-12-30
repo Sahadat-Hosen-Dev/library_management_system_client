@@ -16,12 +16,12 @@ vi.mock("../../../../components/shared/ConfirmDialog", () => ({
 }));
 
 const users = [
-    { _id: "u1", username: "sam", email: "s@b.com", role: "user", profile: { phone: "123" } },
+    { _id: "u1", username: "sam", email: "s@b.com", role: "user", profile: { phone: "123", village: "Savar" } },
     { _id: "u2", username: "ada", email: "a@b.com", role: "admin" },
 ];
 
 const deleteUser = vi.fn();
-const deleteButtons = () => screen.getAllByTestId("ClearIcon").map((icon) => icon.closest("button"));
+const deleteButtons = () => screen.getAllByTestId("DeleteIcon").map((icon) => icon.closest("button"));
 const confirmDelete = () => fireEvent.click(screen.getByRole("button", { name: "Delete" }));
 
 describe("UserTable", () => {
@@ -34,7 +34,7 @@ describe("UserTable", () => {
         render(<UserTable users={users} />);
 
         const [, first, second] = screen.getAllByRole("row");
-        expect(first).toHaveTextContent("1sams@b.comuser123N/A");
+        expect(first).toHaveTextContent("1sams@b.comuser123Savar");
         expect(second).toHaveTextContent("2adaa@b.comadminN/AN/A");
     });
 
@@ -45,10 +45,9 @@ describe("UserTable", () => {
     });
 
     it("should show a message without users", () => {
-        // the source puts a <p> inside <tbody>, which makes React log a warning
         render(<UserTable users={[]} />);
 
-        expect(screen.getByText("No data!")).toBeInTheDocument();
+        expect(screen.getByText("No users found")).toBeInTheDocument();
     });
 
     it("should delete a normal user only after confirming", () => {

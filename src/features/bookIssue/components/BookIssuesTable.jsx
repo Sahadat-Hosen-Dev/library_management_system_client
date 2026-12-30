@@ -9,10 +9,13 @@ import Paper from "@mui/material/Paper";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { format } from "date-fns";
 import { useUpdateBookIssueStatus } from "../hooks/useBookIssueMutations";
-import { Box, Button, IconButton, Typography } from "@mui/material";
+import { Box, Button, IconButton, Tooltip, Typography } from "@mui/material";
+import StatusChip from "./StatusChip";
+import { statuses } from "./status";
 import SelectField from "../../../components/ui/SelectField";
 import ConfirmDialog from "../../../components/shared/ConfirmDialog";
 import ModalUi from "../../../components/shared/ModalUi";
+import { tableContainerSx, tableHeadSx } from "../../../components/shared/tableStyles";
 import { Controller, useForm } from "react-hook-form";
 import { useAuthContext } from "../../auth/hooks/useAuthContext";
 
@@ -55,13 +58,10 @@ const UpdateStatusForm = ({ handleClose, id }) => {
                 {...field}
                 label="Status"
                 size="small"
-                options={[
-                  { label: "pending", value: "pending" },
-                  { label: "cancelled", value: "cancelled" },
-                  { label: "overdue", value: "overdue" }, // ✅ Capital D
-                  { label: "returned", value: "returned" },
-                  { label: "public_hand", value: "public_hand" },
-                ]}
+                options={Object.entries(statuses).map(([value, { label }]) => ({
+                  value,
+                  label,
+                }))}
               />
             )}
           />
@@ -112,6 +112,9 @@ const UpdateStatusSection = ({ id }) => {
   );
 };
 
+// less important columns make way on phones
+const wideOnly = { display: { xs: "none", sm: "table-cell" } };
+
 export default function BookIssuesTable({
   bookIssues,
   limit = 10,
@@ -121,82 +124,86 @@ export default function BookIssuesTable({
 }) {
   const { user } = useAuthContext();
   const [issueToDelete, setIssueToDelete] = React.useState(null);
+  const isAdminTable = role === "admin";
 
   return (
-    <TableContainer component={Paper}>
-      <Table sx={{ minWidth: 650 }} size="small" aria-label="a dense table">
+    <TableContainer component={Paper} sx={tableContainerSx}>
+      <Table sx={{ minWidth: { sm: 650 } }} aria-label="book issues">
         <TableHead>
-          <TableRow sx={{ bgcolor: "gray" }}>
-            <TableCell sx={{ color: "white" }}>NO.</TableCell>
-            <TableCell sx={{ color: "white", width: "30%" }} align="center">
-              Book Name
-            </TableCell>
-            <TableCell sx={{ color: "white", width: "30%" }} align="center">
-              Author Name
-            </TableCell>
-            <TableCell sx={{ color: "white", width: "10%" }} align="center">
+          <TableRow sx={tableHeadSx}>
+            <TableCell sx={wideOnly}>No.</TableCell>
+            <TableCell>Book</TableCell>
+            {isAdminTable && <TableCell>Borrower</TableCell>}
+            <TableCell align="center">
               Status
             </TableCell>
-            <TableCell sx={{ color: "white", width: "10%" }} align="center">
+            <TableCell sx={wideOnly} align="center">
               Issue Date
             </TableCell>
-            <TableCell sx={{ color: "white", width: "20%" }} align="center">
+            <TableCell align="center">
               Action
             </TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
           {bookIssues?.length === 0 ? (
-            <Typography sx={{ p: 2 }}>No data!</Typography>
+            <TableRow>
+              <TableCell colSpan={isAdminTable ? 6 : 5} align="center" sx={{ py: 6, color: "text.secondary" }}>
+                No book issues found
+              </TableCell>
+            </TableRow>
           ) : (
-            bookIssues?.map((item, index) => (
-              <TableRow
-                key={index}
-                sx={{
-                  "&:last-child td, &:last-child th": { border: 0 },
-                  height: "5px",
-                }}
-              >
-                <TableCell component="th" scope="row">
-                  {(page - 1) * limit + index + 1}
-                </TableCell>
-                <TableCell align="center">{item?.book?.name}</TableCell>
-                <TableCell align="center">{item?.user?.username}</TableCell>
-                <TableCell align="center">
-                  {item?.status == "public_hand" ? "own_hand" : item?.status}
-                </TableCell>
-                <TableCell align="center">
-                  {format(new Date(item?.createdAt), "MM/dd/yyyy")}
-                </TableCell>
-                <TableCell align="center">
-                  <Box
-                    sx={{
-                      display: "flex",
-                      justifyContent: "space-evenly",
-                      alignItems: "center",
-                    }}
-                  >
-                    {role === "admin" && (
-                      <UpdateStatusSection id={item?._id}></UpdateStatusSection>
-                    )}
+            bookIssues?.map((item, index) => {
+              const locked =
+                (item?.status === "overdue" || item?.status === "public_hand") &&
+                user?.role !== "admin";
 
-                    {(item?.status === "overdue" ||
-                      item?.status === "public_hand") &&
-                    user?.role !== "admin" ? (
-                      <IconButton disabled>
-                        <DeleteIcon sx={{ color: "black" }} />
-                      </IconButton>
-                    ) : (
-                      <IconButton
-                        onClick={() => setIssueToDelete(item)}
-                      >
-                        <DeleteIcon sx={{ color: "red" }} />
-                      </IconButton>
+              return (
+                <TableRow
+                  key={item?._id ?? index}
+                  hover
+                  sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
+                >
+                  <TableCell component="th" scope="row" sx={wideOnly}>
+                    {(page - 1) * limit + index + 1}
+                  </TableCell>
+                  <TableCell>
+                    <Typography sx={{ fontWeight: 500 }}>{item?.book?.name}</Typography>
+                    {!isAdminTable && item?.book?.authorName && (
+                      <Typography variant="body2" color="text.secondary">
+                        {item.book.authorName}
+                      </Typography>
                     )}
-                  </Box>
-                </TableCell>
-              </TableRow>
-            ))
+                  </TableCell>
+                  {isAdminTable && <TableCell>{item?.user?.username}</TableCell>}
+                  <TableCell align="center">
+                    <StatusChip status={item?.status} />
+                  </TableCell>
+                  <TableCell align="center" sx={wideOnly}>
+                    {format(new Date(item?.createdAt), "MM/dd/yyyy")}
+                  </TableCell>
+                  <TableCell align="center">
+                    <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 1 }}>
+                      {isAdminTable && <UpdateStatusSection id={item?._id}></UpdateStatusSection>}
+
+                      <Tooltip title={locked ? "A borrowed book cannot be removed" : "Delete"}>
+                        {/* a disabled button gives no events, the span gets them for it */}
+                        <span>
+                          <IconButton
+                            aria-label={`Delete issue of ${item?.book?.name}`}
+                            color="error"
+                            disabled={locked}
+                            onClick={() => setIssueToDelete(item)}
+                          >
+                            <DeleteIcon />
+                          </IconButton>
+                        </span>
+                      </Tooltip>
+                    </Box>
+                  </TableCell>
+                </TableRow>
+              );
+            })
           )}
         </TableBody>
       </Table>

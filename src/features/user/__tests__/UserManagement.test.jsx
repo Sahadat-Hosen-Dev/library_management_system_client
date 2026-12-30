@@ -4,6 +4,7 @@ import { useUsers } from "../hooks/useUserQueries";
 import { UserManagement } from "../UserManagement";
 
 vi.mock("../hooks/useUserQueries", () => ({ useUsers: vi.fn() }));
+vi.mock("../components/DashboardStats", () => ({ default: () => <p>stats</p> }));
 vi.mock("../components/UserTable", () => ({
     UserTable: ({ users, page, limit }) => <p>table page {page} limit {limit} rows {users.length}</p>,
 }));
@@ -60,6 +61,8 @@ describe("UserManagement", () => {
 
         expect(lastParams()).toEqual({ page: 1, limit: 10, sort_type: "dsc", sort_by: "updatedAt", search: "" });
         expect(screen.getByText("table page 1 limit 10 rows 1")).toBeInTheDocument();
+        expect(screen.getByRole("heading", { name: "User Management" })).toBeInTheDocument();
+        expect(screen.getByText("stats")).toBeInTheDocument();
         expect(screen.queryByRole("button")).not.toBeInTheDocument();
     });
 

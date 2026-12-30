@@ -1,80 +1,100 @@
+import { useState } from "react";
+import {
+  Avatar,
+  Box,
+  Chip,
+  IconButton,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Tooltip,
+  Typography,
+} from "@mui/material";
+import DeleteIcon from "@mui/icons-material/Delete";
+import { useDeleteUser } from "../hooks/useUserMutations";
+import ConfirmDialog from "../../../components/shared/ConfirmDialog";
+import { tableContainerSx, tableHeadSx } from "../../../components/shared/tableStyles";
 
-import Table from '@mui/material/Table';
-import TableBody from '@mui/material/TableBody';
-import TableCell from '@mui/material/TableCell';
-import TableContainer from '@mui/material/TableContainer';
-import TableHead from '@mui/material/TableHead';
-import TableRow from '@mui/material/TableRow';
-import Paper from '@mui/material/Paper';
-import ClearIcon from '@mui/icons-material/Clear';
-import { useDeleteUser } from '../hooks/useUserMutations';
-import { IconButton, Typography } from '@mui/material';
-import { useState } from 'react';
-import ConfirmDialog from '../../../components/shared/ConfirmDialog';
-
-
-export const UserTable=({users,page=1,limit=10})=>{
-    const {mutate:deleteUser,isPending}=useDeleteUser()
-
-    const [userToDelete,setUserToDelete]=useState(null)
+export const UserTable = ({ users, page = 1, limit = 10 }) => {
+  const { mutate: deleteUser, isPending } = useDeleteUser();
+  const [userToDelete, setUserToDelete] = useState(null);
 
   return (
-    <TableContainer component={Paper}>
-      <Table sx={{ minWidth: 650 }} size="small" aria-label="a dense table">
+    <TableContainer sx={tableContainerSx}>
+      <Table sx={{ minWidth: 650 }} aria-label="users">
         <TableHead>
-          <TableRow sx={{bgcolor:'gray'}}>
-            <TableCell sx={{color:'white',width:'10%'}} align="center">No.</TableCell>
-            <TableCell sx={{color:'white',width:'10%'}} align="center">Username</TableCell>
-            <TableCell sx={{color:'white',width:'10%'}} align="center">Email</TableCell>
-            <TableCell sx={{color:'white',width:'10%'}} align="center">Role</TableCell>
-            <TableCell sx={{color:'white',width:'10%'}} align="center">Phone</TableCell>
-            <TableCell sx={{color:'white',width:'10%'}} align="center">Village</TableCell>
-            <TableCell sx={{color:'white',width:'10%'}} align="center">Action</TableCell>
+          <TableRow sx={tableHeadSx}>
+            <TableCell>No.</TableCell>
+            <TableCell>User</TableCell>
+            <TableCell>Role</TableCell>
+            <TableCell>Phone</TableCell>
+            <TableCell>Village</TableCell>
+            <TableCell align="right">Action</TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
-          {
-            users?.length===0 && <Typography sx={{p:2}}>No data!</Typography>
-          }
-          {users?.map((item,index) => (
-            <TableRow
-              key={item?._id}
-               sx={{
-    '&:last-child td, &:last-child th': { border: 0 },
-    bgcolor: item?.role === 'admin' ? '#cfd8dc' : 'transparent',height:'2px'
-  }}
-            >
-              <TableCell component="th" scope="row">
-                 {(page - 1) * limit + index + 1}
-              </TableCell>
-              <TableCell align="center">{item?.username}</TableCell>
-              <TableCell align="center">{item?.email}</TableCell>
-              <TableCell align="center">{item?.role}</TableCell>
-              <TableCell align="center">{item?.profile?.phone || 'N/A'}</TableCell>
-              <TableCell align="center">{item?.village || 'N/A'}</TableCell>
-              <TableCell align="center">
-                {
-                  item?.role==='admin'?(
-                    <IconButton disabled>
-                    <ClearIcon></ClearIcon>
-                </IconButton>
-                  ):(
-                    <IconButton disabled={isPending} onClick={()=>setUserToDelete(item)}>
-                    <ClearIcon sx={{color:'red'}}></ClearIcon>
-                </IconButton>
-                  )
-                }
+          {users?.length === 0 && (
+            <TableRow>
+              <TableCell colSpan={6} align="center" sx={{ py: 6, color: "text.secondary" }}>
+                No users found
               </TableCell>
             </TableRow>
-          ))}
+          )}
+          {users?.map((item, index) => {
+            const isAdmin = item?.role === "admin";
+            return (
+              <TableRow key={item?._id} hover sx={{ "&:last-child td": { border: 0 } }}>
+                <TableCell>{(page - 1) * limit + index + 1}</TableCell>
+                <TableCell>
+                  <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+                    <Avatar src={item?.profile?.avator} alt="" sx={{ width: 36, height: 36 }} />
+                    <Box>
+                      <Typography sx={{ fontWeight: 500 }}>{item?.username}</Typography>
+                      <Typography variant="body2" color="text.secondary">
+                        {item?.email}
+                      </Typography>
+                    </Box>
+                  </Box>
+                </TableCell>
+                <TableCell>
+                  <Chip
+                    label={item?.role}
+                    size="small"
+                    color={isAdmin ? "primary" : "default"}
+                    variant={isAdmin ? "filled" : "outlined"}
+                  />
+                </TableCell>
+                <TableCell>{item?.profile?.phone || "N/A"}</TableCell>
+                <TableCell>{item?.profile?.village || "N/A"}</TableCell>
+                <TableCell align="right">
+                  <Tooltip title={isAdmin ? "Admins cannot be deleted" : "Delete"}>
+                    {/* a disabled button gives no events, the span gets them for it */}
+                    <span>
+                      <IconButton
+                        aria-label={`Delete ${item?.username}`}
+                        color="error"
+                        disabled={isAdmin || isPending}
+                        onClick={() => setUserToDelete(item)}
+                      >
+                        <DeleteIcon />
+                      </IconButton>
+                    </span>
+                  </Tooltip>
+                </TableCell>
+              </TableRow>
+            );
+          })}
         </TableBody>
       </Table>
       <ConfirmDialog
         open={Boolean(userToDelete)}
         message={`Delete user "${userToDelete?.username}"?`}
-        onConfirm={()=>deleteUser({id:userToDelete._id})}
-        handleClose={()=>setUserToDelete(null)}
+        onConfirm={() => deleteUser({ id: userToDelete._id })}
+        handleClose={() => setUserToDelete(null)}
       />
     </TableContainer>
   );
-}
+};

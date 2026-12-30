@@ -7,6 +7,7 @@ import Grid from '@mui/material/Grid';
 import UploadImageButton from '../../../components/ui/UploadImageButton';
 import ImageField from '../../../components/ui/ImageField';
 import { useCreateBook } from '../hooks/useBookMutations';
+import AddIcon from '@mui/icons-material/Add';
 
 
 const CreateBookForm=({handleClose})=>{
@@ -33,8 +34,8 @@ const CreateBookForm=({handleClose})=>{
     }
     return (
         <>
-            <form onSubmit={handleSubmit(onSubmit)}>
-                <Typography variant='h4' textAlign='center'>Add new Book</Typography>
+            <form onSubmit={handleSubmit(onSubmit)} style={{maxHeight:'70vh',overflowY:'auto'}}>
+                <Typography variant='h6' component='h2' textAlign='center' fontWeight='bold'>Add new Book</Typography>
                 <Box sx={{ flexGrow: 1 ,mt:2}}>
                     <Grid container spacing={2}>
                         <Grid size={{xs:12,sm:6}}>
@@ -46,7 +47,7 @@ const CreateBookForm=({handleClose})=>{
                                         error={!!errors?.bookName}
                                         helperText={errors?.bookName?.message}
                                         size='small'
-                                        label='Book Name'  {...field} />}                
+                                        label='Book Name' fullWidth {...field} />}                
                                 />
                         </Grid>
                         <Grid size={{xs:12,sm:6}}>
@@ -57,6 +58,7 @@ const CreateBookForm=({handleClose})=>{
                                 render={({field})=><InputField
                                     {...field}
                                     label='Author Name'
+                                    fullWidth
                                     size='small'
                                     error={!!errors?.authorName}
                                     helperText={errors?.authorName?.message}
@@ -72,6 +74,8 @@ const CreateBookForm=({handleClose})=>{
                                 render={({field})=><InputField
                                     {...field}
                                     label='Summary'
+                                    multiline
+                                    minRows={3}
                                     size='small'
                                     error={!!errors?.summary}
                                     helperText={errors?.summary?.message}
@@ -90,6 +94,7 @@ const CreateBookForm=({handleClose})=>{
                                 render={({field})=><InputField
                                     {...field}
                                     label='InStock'
+                                    fullWidth
                                     size='small'
                                     error={!!errors?.inStock}
                                     helperText={errors?.inStock?.message}
@@ -147,7 +152,7 @@ const CreateBook = () => {
     }
     return (
         <Box sx={{mt:1}}>
-            <Button sx={{height:'40px',width:'100px'}} onClick={handleOpen} size='small' variant='contained' color='secondary'>Create</Button>
+            <Button sx={{height:'40px',width:'100px'}} onClick={handleOpen} size='small' variant='contained' startIcon={<AddIcon />}>Create</Button>
 
             <ModalUi open={open} handleClose={handleClose}
             >

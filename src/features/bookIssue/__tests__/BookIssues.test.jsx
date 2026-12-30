@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
 import { useMyBookIssues } from "../hooks/useBookIssueQueries";
 import { useDeleteBookIssue } from "../hooks/useBookIssueMutations";
 import { BookIssues } from "../BookIssues";
@@ -72,6 +73,15 @@ describe("BookIssues", () => {
         expect(screen.queryByRole("button", { name: /^page/ })).not.toBeInTheDocument();
     });
 
+    it("should invite the user to browse when nothing is issued", () => {
+        mockIssues({ rows: [], totalPage: 0 });
+        render(<BookIssues />, { wrapper: MemoryRouter });
+
+        expect(screen.getByText("You have not issued any books yet")).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Browse books" })).toHaveAttribute("href", "/");
+        expect(screen.queryByText(/^table page/)).not.toBeInTheDocument();
+    });
+
     it("should give the table the delete action", () => {
         mockIssues();
         render(<BookIssues />);
@@ -97,7 +107,7 @@ describe("BookIssues", () => {
         useMyBookIssues.mockImplementation((params) =>
             result(params, params.page === 2 ? { rows: [], isPlaceholderData } : {})
         );
-        render(<BookIssues />);
+        render(<BookIssues />, { wrapper: MemoryRouter });
 
         goToPageTwo();
 

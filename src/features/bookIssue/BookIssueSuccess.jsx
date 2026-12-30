@@ -1,93 +1,84 @@
-import { useParams } from "react-router";
+import { Link, useParams } from "react-router";
+import { Box, Button, Paper, Stack, Typography } from "@mui/material";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import { format, parseISO } from "date-fns";
 import { useBookIssue } from "./hooks/useBookIssueQueries";
-import { Box, Typography, Card, CardContent, Stack, Paper, Grid, Avatar } from "@mui/material";
-import ImageField from "../../components/ui/ImageField";
 import LoadingUi from "../../components/shared/LoadingUi";
 import ShowError from "../../components/shared/ShowError";
-import { format, parseISO } from 'date-fns';
+import StatusChip from "./components/StatusChip";
 
 export const BookIssueSuccess = () => {
-    const { id } = useParams();
-    const { data: bookIssue, isPending, isError } = useBookIssue(id);
+  const { id } = useParams();
+  const { data: bookIssue, isPending, isError } = useBookIssue(id);
 
-    if (isPending) return <LoadingUi />;
-    if (isError && !bookIssue) return <ShowError />;
+  if (isPending) return <LoadingUi />;
+  if (isError && !bookIssue) return <ShowError />;
 
-    const book = bookIssue?.data?.book;
-    const issuedAt = bookIssue?.data?.createdAt;
+  const book = bookIssue?.data?.book;
+  const issuedAt = bookIssue?.data?.createdAt;
 
-    return (
-        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '80vh',mt:15}}>
-            <Card sx={{ maxWidth: 600, width: '100%', boxShadow: 3, p: 3 }}>
-                <CardContent>
-                    <Stack spacing={3} alignItems="center">
-                        <Typography variant="subTitle" fontWeight="bold" color="primary">
-                            Thank you for issuing a new book!
-                        </Typography>
+  return (
+    <Box sx={{ pt: 12, pb: 6, px: 2, maxWidth: 640, mx: "auto" }}>
+      <Paper elevation={3} sx={{ p: { xs: 3, sm: 5 }, borderRadius: 4, textAlign: "center" }}>
+        <CheckCircleIcon color="success" sx={{ fontSize: 72 }} />
+        <Typography variant="h5" component="h1" sx={{ fontWeight: "bold", mt: 1 }}>
+          Thank you for issuing a new book!
+        </Typography>
+        <Typography color="text.secondary" sx={{ mt: 1 }}>
+          Reading opens the door to knowledge, imagination, and personal growth.
+        </Typography>
 
-                        <Typography variant="subTitle2" textAlign="center">
-                            Reading opens the door to knowledge, imagination, and personal growth.
-                            <br />
-                            Keep nurturing your habit of reading!
-                        </Typography>
-
-
-
-
-
-                            <Box sx={{flexGrow: 1, p: { xs: 2, md: 2 } ,justifyContent:'center',display:'flex'}}>
-                            <Grid container spacing={4} alignItems="center">
-                            {/* Book Image */}
-                            <Grid sx={{display:'flex',justifyContent:'center'}} size={{xs:12,md:6}}>
-                                <Avatar
-                                variant="rounded"
-                                src={book?.image}
-                                alt={book?.name}
-                                sx={{
-                                    width: '100%',
-                                    height: { xs: 250, sm: 300 },
-                                    objectFit: 'cover',
-                                    borderRadius: 2,
-                                }}
-                                />
-                            </Grid>
-
-                        {/* Book Info */}
-                        <Grid sx={{display:'flex',justifyContent:'center'}} size={{xs:12,md:6}}>
-                            <Box>
-                            <Paper variant="outlined" sx={{ width: '100%', p: 2 }}>
-                                            <Typography variant="h6" gutterBottom>
-                                                Book Details
-                                            </Typography>
-                                            <Typography><strong>Book Name:</strong> {book?.name}</Typography>
-                                            <Typography><strong>Author Name:</strong> {book?.authorName}</Typography>
-                                            <Typography>
-                                                <strong>Issue Date:</strong> {issuedAt ? format(parseISO(issuedAt), 'M-d-yyyy') : 'N/A'}
-                                            </Typography>
-                                            <Typography>
-                                                <strong>Status: </strong> 
-                                                {bookIssue?.data?.status}
-                                            </Typography>
-                                        </Paper>
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: { xs: "column", sm: "row" },
+            alignItems: "center",
+            gap: 3,
+            mt: 3,
+            p: 3,
+            borderRadius: 3,
+            bgcolor: "#eef8f9",
+            textAlign: "left",
+          }}
+        >
+          <Box
+            component="img"
+            src={book?.image}
+            alt={book?.name}
+            sx={{ width: 120, height: 170, objectFit: "contain", borderRadius: 1 }}
+          />
+          <Stack spacing={1}>
+            <Typography>
+              <strong>Book Name:</strong> {book?.name}
+            </Typography>
+            <Typography>
+              <strong>Author Name:</strong> {book?.authorName}
+            </Typography>
+            <Typography>
+              <strong>Issue Date:</strong> {issuedAt ? format(parseISO(issuedAt), "M-d-yyyy") : "N/A"}
+            </Typography>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+              <strong>Status:</strong>
+              <StatusChip status={bookIssue?.data?.status} />
             </Box>
-          </Grid>
-        </Grid>
-    </Box>
-
-                        
-
-                        <Typography variant="body2" textAlign="center">
-                            After receiving this book, you must return it within <strong>30 days</strong>.
-                        </Typography>
-
-                        <Typography variant="body1" fontWeight="medium">
-                            Again, Thank You... Best of Luck!!
-                        </Typography>
-                    </Stack>
-                </CardContent>
-            </Card>
+          </Stack>
         </Box>
-    );
+
+        <Typography variant="body2" sx={{ mt: 3 }}>
+          After receiving this book, you must return it within <strong>30 days</strong>.
+        </Typography>
+
+        <Stack direction={{ xs: "column", sm: "row" }} spacing={2} justifyContent="center" sx={{ mt: 3 }}>
+          <Button component={Link} to="/bookIssues" variant="contained">
+            My issued books
+          </Button>
+          <Button component={Link} to="/" variant="outlined">
+            Back to books
+          </Button>
+        </Stack>
+      </Paper>
+    </Box>
+  );
 };
 
-BookIssueSuccess.displayName = 'BookIssueSuccess';
+BookIssueSuccess.displayName = "BookIssueSuccess";

@@ -6,7 +6,7 @@ import { BooksTable } from "../BooksTable";
 vi.mock("../../hooks/useBookMutations", () => ({ useDeleteBook: vi.fn() }));
 vi.mock("../EditBook", () => ({ default: ({ id }) => <span>edit {id}</span> }));
 vi.mock("../../../../components/ui/ImageField", () => ({
-    default: ({ img }) => <img alt="cover" src={img} />,
+    default: ({ img, title }) => <img alt={title} src={img} />,
 }));
 vi.mock("../../../../components/shared/ConfirmDialog", () => ({
     default: ({ open, message, onConfirm, handleClose }) =>
@@ -25,7 +25,7 @@ const books = [
 ];
 
 const deleteBook = vi.fn();
-const deleteButtons = () => screen.getAllByTestId("ClearIcon").map((icon) => icon.closest("button"));
+const deleteButtons = () => screen.getAllByTestId("DeleteIcon").map((icon) => icon.closest("button"));
 const confirmDelete = () => fireEvent.click(screen.getByRole("button", { name: "Delete" }));
 
 describe("BooksTable", () => {
@@ -38,9 +38,9 @@ describe("BooksTable", () => {
         render(<BooksTable books={books} />);
 
         const [, first, second] = screen.getAllByRole("row");
-        expect(first).toHaveTextContent("1DuneHerbertavailable3");
-        expect(second).toHaveTextContent("2EmmaAustenout_of_stock0");
-        expect(screen.getAllByRole("img", { name: "cover" })[0]).toHaveAttribute("src", "dune.png");
+        expect(first).toHaveTextContent("1DuneHerbert3Available");
+        expect(second).toHaveTextContent("2EmmaAusten0Out of stock");
+        expect(screen.getByRole("img", { name: "Dune" })).toHaveAttribute("src", "dune.png");
         expect(screen.getByText("edit b1")).toBeInTheDocument();
     });
 
@@ -53,10 +53,9 @@ describe("BooksTable", () => {
     });
 
     it("should show a message without books", () => {
-        // the source puts a <p> inside <tbody>, which makes React log a warning
         render(<BooksTable books={[]} />);
 
-        expect(screen.getByText("No data!")).toBeInTheDocument();
+        expect(screen.getByText("No books found")).toBeInTheDocument();
     });
 
     it("should delete the chosen book only after confirming", () => {

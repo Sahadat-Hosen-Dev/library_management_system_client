@@ -7,17 +7,16 @@ import ReviewListItem from "../ReviewListItem";
 vi.mock("../../../auth/hooks/useAuthContext", () => ({ useAuthContext: vi.fn() }));
 vi.mock("../../hooks/useReviewMutations", () => ({ useDeleteReview: vi.fn(), useUpdateReview: vi.fn() }));
 vi.mock("../../../../components/ui/TextField", () => ({ default: ({ children }) => <p>{children}</p> }));
-vi.mock("../../../../components/ui/ImageField", () => ({
-    default: ({ img }) => <img alt="avatar" src={img} />,
-}));
 vi.mock("../../../../components/ui/IconButtonField", () => ({
-    default: ({ children }) => <span>{children}</span>,
+    default: ({ children, label, handleOnClick }) => (
+        <button aria-label={label} onClick={handleOnClick}>{children}</button>
+    ),
 }));
 vi.mock("../../../../components/shared/ModalUi", () => ({
     default: ({ open, children }) => (open ? <div role="dialog">{children}</div> : null),
 }));
 vi.mock("../../../../components/ui/InputField", () => ({
-    default: ({ label, error, helperText, size, ...props }) => (
+    default: ({ label, error, helperText, fullWidth, multiline, minRows, ...props }) => (
         <>
             <input aria-label={label} aria-invalid={error} {...props} />
             {helperText && <span>{helperText}</span>}
@@ -47,9 +46,9 @@ const review = (user) => ({
     user: { _id: "u1", username: "sam", ...user },
 });
 
-const renderItem = (value = review()) =>
-    render(<ReviewListItem review={value} index={1} page={2} limit={10} />);
-const openEdit = () => fireEvent.click(screen.getByTestId("EditIcon"));
+const renderItem = (value = review()) => render(<ReviewListItem review={value} />);
+const openEdit = () => fireEvent.click(screen.getByRole("button", { name: "Edit review" }));
+const save = () => fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
 describe("ReviewListItem", () => {
     beforeEach(() => {
@@ -59,10 +58,9 @@ describe("ReviewListItem", () => {
         useDeleteReview.mockReturnValue({ mutate: deleteReview });
     });
 
-    it("should show the number, author, content and date", () => {
+    it("should show the author, content and date", () => {
         renderItem();
 
-        expect(screen.getByText("12")).toBeInTheDocument();
         expect(screen.getByText("sam")).toBeInTheDocument();
         expect(screen.getByText("Great book")).toBeInTheDocument();
         expect(screen.getByText("3/15/2026 2:05 PM")).toBeInTheDocument();
@@ -76,7 +74,7 @@ describe("ReviewListItem", () => {
 
     it("should show the profile picture, or a default avatar without one", () => {
         const { unmount } = renderItem(review({ profile: { avator: "me.png" } }));
-        expect(screen.getByRole("img", { name: "avatar" })).toHaveAttribute("src", "me.png");
+        expect(screen.getByRole("img", { name: "sam" })).toHaveAttribute("src", "me.png");
         unmount();
 
         renderItem();
@@ -87,14 +85,14 @@ describe("ReviewListItem", () => {
         useAuthContext.mockReturnValue({ user: { _id: "u2" } });
         renderItem();
 
-        expect(screen.queryByTestId("EditIcon")).not.toBeInTheDocument();
-        expect(screen.queryByTestId("DeleteIcon")).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Edit review" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Delete review" })).not.toBeInTheDocument();
     });
 
     it("should delete the owner's review only after confirming", () => {
         renderItem();
 
-        fireEvent.click(screen.getByTestId("DeleteIcon"));
+        fireEvent.click(screen.getByRole("button", { name: "Delete review" }));
         expect(deleteReview).not.toHaveBeenCalled();
         fireEvent.click(screen.getByRole("button", { name: "Delete" }));
 
@@ -106,7 +104,7 @@ describe("ReviewListItem", () => {
         openEdit();
 
         fireEvent.change(screen.getByRole("textbox", { name: "Review" }), { target: { value: "Even better" } });
-        fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+        save();
 
         await waitFor(() =>
             expect(updateReview).toHaveBeenCalledWith({ id: "r1", content: "Even better" }, expect.anything())
@@ -119,7 +117,7 @@ describe("ReviewListItem", () => {
         openEdit();
         expect(screen.getByRole("textbox", { name: "Review" })).toHaveValue("Great book");
 
-        fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+        save();
 
         await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     });
@@ -128,7 +126,7 @@ describe("ReviewListItem", () => {
         renderItem({ ...review(), user: null });
 
         expect(screen.getByText("Deleted user")).toBeInTheDocument();
-        expect(screen.queryByTestId("DeleteIcon")).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Delete review" })).not.toBeInTheDocument();
     });
 
     it("should require text when editing", async () => {
@@ -136,7 +134,7 @@ describe("ReviewListItem", () => {
         openEdit();
         fireEvent.change(screen.getByRole("textbox", { name: "Review" }), { target: { value: "" } });
 
-        fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+        save();
 
         expect(await screen.findByText("This is required")).toBeInTheDocument();
         expect(updateReview).not.toHaveBeenCalled();
@@ -148,6 +146,6 @@ describe("ReviewListItem", () => {
 
         openEdit();
 
-        expect(screen.getByRole("button", { name: "Edit" })).toBeDisabled();
+        expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
     });
 });

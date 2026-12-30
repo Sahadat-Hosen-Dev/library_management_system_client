@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { Box, Typography } from '@mui/material';
+import { Box, Paper, Typography } from '@mui/material';
+import { statuses } from './components/status';
+import PageHeader from '../../components/shared/PageHeader';
 import { useAllBookIssues } from './hooks/useBookIssueQueries';
 import { useDeleteBookIssue } from './hooks/useBookIssueMutations';
 import LoadingUi from '../../components/shared/LoadingUi';
@@ -31,7 +33,7 @@ export const BookIssuesManagementAdmin = () => {
     if(isPending) return <LoadingUi></LoadingUi>
     if (isError && !data) return <ShowError></ShowError>
 
-    const {page,limit,totalPage}=data.pagination
+    const {page,limit,totalPage,totalItems}=data.pagination
 
     const handleChange=(event,value)=>{
         const numberValue=Number(value)
@@ -44,35 +46,36 @@ export const BookIssuesManagementAdmin = () => {
     };
 
     return (
-        <Box sx={{mt:2,mb:10}}>
-            <Typography variant='h4' sx={{fontWeight:'bold',textAlign:'center'}}>Book Issue Management</Typography>
-            <SelectField
-                label='Filter by status'
-                value={filterValue}
-                onChange={handleChangeFilterValue}
-                options={[
-                    {label:'all',value:'all'},
-                     { label: 'pending', value: 'pending' },
-                    { label: 'cancelled', value: 'cancelled' },
-                    { label: 'overdue', value: 'overdue' }, // ✅ Capital D
-                    { label: 'returned', value: 'returned' },
-                    { label: 'public_hand', value: 'public_hand' },
-                ]}
-            
-            
-            />
+        <Box>
+            <PageHeader title='Book Issue Management' subtitle='Requests and borrowed books' />
+            <Paper variant='outlined' sx={{ p: 2, borderRadius: 3 }}>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 1, mb: 1 }}>
+                <Typography color='text.secondary'>
+                    {totalItems !== undefined && `${totalItems} found`}
+                </Typography>
+                <SelectField
+                    label='Filter by status'
+                    value={filterValue}
+                    onChange={handleChangeFilterValue}
+                    minWidth={180}
+                    options={[
+                        { label: 'All', value: 'all' },
+                        ...Object.entries(statuses).map(([value, { label }]) => ({ value, label })),
+                    ]}
+                />
+            </Box>
             <BookIssuesTable role='admin' page={page} limit={limit} bookIssues={data.data} handleDeleteBookIssue={deleteBookIssue}></BookIssuesTable>
 
             {
                 totalPage>1 && (
-                    <PaginationControlled 
+                    <PaginationControlled
                         page={Number(page)}
                         count={totalPage}
                         handleChange={handleChange}
                     ></PaginationControlled>
                 )
             }
-            
+            </Paper>
         </Box>
     );
 };

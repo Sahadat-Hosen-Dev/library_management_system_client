@@ -1,93 +1,109 @@
-import React from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router';
-import { useBook } from '../book/hooks/useBookQueries';
-import ImageField from '../../components/ui/ImageField';
-import TextField from '../../components/ui/TextField';
-import { Avatar, Box, Button, Paper, Typography } from '@mui/material';
-import Grid from '@mui/material/Grid';
-import { useCreateBookIssue } from './hooks/useBookIssueMutations';
-import { useAuthContext } from '../auth/hooks/useAuthContext';
+import { Link, useLocation, useNavigate, useParams } from "react-router";
+import { Box, Button, Paper, Stack, Typography } from "@mui/material";
+import EventAvailableIcon from "@mui/icons-material/EventAvailable";
+import { useBook } from "../book/hooks/useBookQueries";
+import { useCreateBookIssue } from "./hooks/useBookIssueMutations";
+import { useAuthContext } from "../auth/hooks/useAuthContext";
+import LoadingUi from "../../components/shared/LoadingUi";
+import ShowError from "../../components/shared/ShowError";
 
 export const BookIssueFrom = () => {
-    const {id}=useParams()
-    const {data}=useBook(id)
-    const book=data?.data
-    const {access_token,user}=useAuthContext()
-    const {mutate:createBookIssue,isPending}=useCreateBookIssue()
-    const navigate=useNavigate()
-    const location=useLocation()
-    const handleClick=()=>{
+  const { id } = useParams();
+  const { data, isPending: isLoading, isError } = useBook(id);
+  const { access_token, user } = useAuthContext();
+  const { mutate: createBookIssue, isPending } = useCreateBookIssue();
+  const navigate = useNavigate();
+  const location = useLocation();
 
-      if(!access_token){
-        navigate('/login', { state: { from: location }, replace: true })
-        return
-      }
+  if (isLoading) return <LoadingUi />;
+  if (isError && !data) return <ShowError />;
 
-      createBookIssue({bookId:id},{
-        onSuccess:(res)=>navigate(`/bookIssueSuccess/${res.data._id}`)
-      })
+  const book = data?.data;
+  const outOfStock = book?.inStock <= 0;
+
+  const handleClick = () => {
+    if (!access_token) {
+      navigate("/login", { state: { from: location }, replace: true });
+      return;
     }
 
-    return (
-          <Box sx={{mt:15, flexGrow: 1, p: { xs: 2, md: 4 } ,justifyContent:'center',display:'flex'}}>
+    createBookIssue(
+      { bookId: id },
+      { onSuccess: (res) => navigate(`/bookIssueSuccess/${res.data._id}`) },
+    );
+  };
+
+  return (
+    <Box sx={{ pt: 12, pb: 6, px: 2, maxWidth: 900, mx: "auto" }}>
+      <Typography variant="h4" component="h1" align="center" sx={{ fontWeight: "bold", mb: 3 }}>
+        Confirm your request
+      </Typography>
+
       <Paper
         elevation={3}
         sx={{
-          p: { xs: 2, md: 4 },
-          borderRadius: 3,
-          bgcolor: 'background.default',
+          borderRadius: 4,
+          overflow: "hidden",
+          display: "grid",
+          gridTemplateColumns: { xs: "1fr", md: "minmax(0, 2fr) minmax(0, 3fr)" },
         }}
       >
-        <Grid container spacing={4} alignItems="center">
-          {/* Book Image */}
-          <Grid sx={{display:'flex',justifyContent:'center'}} size={{xs:12,md:6}}>
-            <Avatar
-              variant="rounded"
-              src={book?.image}
-              alt={book?.name}
-              sx={{
-                width: '100%',
-                height: { xs: 250, sm: 300 },
-                objectFit: 'cover',
-                borderRadius: 2,
-              }}
-            />
-          </Grid>
+        <Box
+          sx={{
+            p: 4,
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            background: "linear-gradient(160deg, #a6e4e7 0%, #ebcbae 100%)",
+          }}
+        >
+          <Box
+            component="img"
+            src={book?.image}
+            alt={book?.name}
+            sx={{ width: "100%", maxWidth: 240, maxHeight: 340, objectFit: "contain", borderRadius: 2 }}
+          />
+        </Box>
 
-          {/* Book Info */}
-          <Grid sx={{display:'flex',justifyContent:'center'}} size={{xs:12,md:6}}>
-            <Box>
-              <Typography
-                variant="h5"
-                gutterBottom
-              >
-               <strong>Book Name:</strong> {book?.name}
-              </Typography>
+        <Box sx={{ p: { xs: 3, md: 5 } }}>
+          <Stack spacing={1.5}>
+            <Typography variant="h6">
+              <strong>Book Name:</strong> {book?.name}
+            </Typography>
+            <Typography>
+              <strong>Author Name:</strong> {book?.authorName}
+            </Typography>
+            <Typography>
+              <strong>Applicant: </strong>
+              {user?.username ?? "N/A"}
+            </Typography>
+          </Stack>
 
-              <Typography variant="subtitle1" gutterBottom>
-               <strong>Author Name:</strong> {book?.authorName}
-              </Typography>
+          <Box sx={{ display: "flex", gap: 1.5, mt: 3, p: 2, borderRadius: 2, bgcolor: "#eef8f9" }}>
+            <EventAvailableIcon color="primary" />
+            <Typography variant="body2">
+              Return the book within <strong>30 days</strong> of receiving it.
+            </Typography>
+          </Box>
 
-              <Typography variant="subtitle1" gutterBottom>
-                <strong>Applicant: </strong>{user?.username ?? 'N/A'}
-              </Typography>
+          {outOfStock && (
+            <Typography color="error" sx={{ mt: 2 }}>
+              All copies are borrowed right now.
+            </Typography>
+          )}
 
-              <Button
-                onClick={handleClick}
-                disabled={isPending}
-                variant="contained"
-                sx={{ mt: 3, px: 4 }}
-                fullWidth
-                size='small'
-              >
-                Confirm
-              </Button>
-            </Box>
-          </Grid>
-        </Grid>
+          <Stack direction="row" spacing={2} sx={{ mt: 3 }}>
+            <Button onClick={handleClick} disabled={isPending || outOfStock} variant="contained" size="large" fullWidth>
+              Confirm
+            </Button>
+            <Button component={Link} to={`/bookDetails/${id}`} variant="outlined" size="large" fullWidth>
+              Cancel
+            </Button>
+          </Stack>
+        </Box>
       </Paper>
     </Box>
-    );
+  );
 };
 
-BookIssueFrom.displayName='BookIssueFrom'
+BookIssueFrom.displayName = "BookIssueFrom";

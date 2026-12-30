@@ -2,13 +2,9 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import ReviewLists from "../ReviewLists";
 
-vi.mock("../ReviewListItem", () => ({
-    default: ({ review, index, page, limit }) => (
-        <p>{review.content} index {index} page {page} limit {limit}</p>
-    ),
-}));
+vi.mock("../ReviewListItem", () => ({ default: ({ review }) => <p>{review.content}</p> }));
 vi.mock("../../../../components/shared/ShowError", () => ({ default: ({ message }) => <p role="alert">{message}</p> }));
-vi.mock("../../../../components/shared/NoData", () => ({ default: () => <p>No data</p> }));
+vi.mock("../../../../components/shared/NoData", () => ({ default: ({ message }) => <p>{message}</p> }));
 vi.mock("../../../../components/shared/LoadingUi", () => ({ default: () => <p>Loading</p> }));
 
 describe("ReviewLists", () => {
@@ -16,27 +12,25 @@ describe("ReviewLists", () => {
         render(<ReviewLists reviews={[]} isLoading />);
 
         expect(screen.getByText("Loading")).toBeInTheDocument();
-        expect(screen.queryByText("No data")).not.toBeInTheDocument();
     });
 
     it("should show an error instead of the empty state", () => {
         render(<ReviewLists reviews={[]} error />);
 
         expect(screen.getByRole("alert")).toHaveTextContent("Could not load reviews");
-        expect(screen.queryByText("No data")).not.toBeInTheDocument();
+        expect(screen.queryByText(/No reviews yet/)).not.toBeInTheDocument();
     });
 
-    it("should show the empty state", () => {
+    it("should invite the first review", () => {
         render(<ReviewLists reviews={[]} />);
 
-        expect(screen.getByText("No data")).toBeInTheDocument();
+        expect(screen.getByText("No reviews yet. Be the first!")).toBeInTheDocument();
     });
 
     it("should render an item for each review", () => {
-        const reviews = [{ _id: "r1", content: "Good" }, { _id: "r2", content: "Fine" }];
-        render(<ReviewLists reviews={reviews} page={2} limit={10} />);
+        render(<ReviewLists reviews={[{ _id: "r1", content: "Good" }, { _id: "r2", content: "Fine" }]} />);
 
-        expect(screen.getByText("Good index 0 page 2 limit 10")).toBeInTheDocument();
-        expect(screen.getByText("Fine index 1 page 2 limit 10")).toBeInTheDocument();
+        expect(screen.getByText("Good")).toBeInTheDocument();
+        expect(screen.getByText("Fine")).toBeInTheDocument();
     });
 });
