@@ -5,6 +5,7 @@ import { useAuthContext } from "../../../auth/hooks/useAuthContext";
 import Header from "../Header";
 
 vi.mock("../../../auth/hooks/useAuthContext", () => ({ useAuthContext: vi.fn() }));
+vi.mock("../HeroSlider", () => ({ default: ({ children }) => <div>{children}</div> }));
 vi.mock("../scrollBehavior", () => ({ scrollBehavior: () => "smooth" }));
 
 const renderHeader = () =>

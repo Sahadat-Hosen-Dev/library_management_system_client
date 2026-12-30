@@ -4,7 +4,7 @@ import { Box, Button, Paper, Step, StepButton, Stepper, Typography } from "@mui/
 const steps = [
   {
     label: "Pick a book",
-    text: "Look through the list below and open Details to read about a book.",
+    text: "Look through the book list and open Details to read about a book.",
   },
   {
     label: "Request it",

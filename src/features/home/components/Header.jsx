@@ -1,7 +1,10 @@
 import { Box, Button, Stack, Typography } from "@mui/material";
 import { Link } from "react-router";
 import { useAuthContext } from "../../auth/hooks/useAuthContext";
+import HeroSlider from "./HeroSlider";
 import { scrollBehavior } from "./scrollBehavior";
+
+const shadow = { textShadow: "0 2px 12px rgba(0,0,0,0.6)" };
 
 const Header = () => {
   const { access_token } = useAuthContext();
@@ -13,47 +16,45 @@ const Header = () => {
   };
 
   return (
-    <Box
-      component="header"
-      sx={{
-        mx: { xs: 2, md: 4 },
-        px: 2,
-        py: { xs: 6, md: 9 },
-        borderRadius: 4,
-        textAlign: "center",
-        background: "linear-gradient(135deg, #a6e4e7 0%, #e3f7f8 55%, #ebcbae 100%)",
-      }}
-    >
-      <Typography
-        component="h1"
-        variant="h3"
-        sx={{ fontWeight: "bold", fontSize: { xs: "2rem", md: "3rem" } }}
-      >
-        Welcome to our Public Library
-      </Typography>
-      <Typography variant="h6" component="p" sx={{ mt: 2, color: "text.secondary" }}>
-        Borrow books for free, read them at home, and bring them back.
-      </Typography>
-
-      <Stack
-        direction={{ xs: "column", sm: "row" }}
-        spacing={2}
-        justifyContent="center"
-        alignItems="center"
-        sx={{ mt: 4 }}
-      >
-        <Button variant="contained" size="large" onClick={browseBooks}>
-          Browse books
-        </Button>
-        <Button
-          component={Link}
-          to={access_token ? "/bookIssues" : "/register"}
-          variant="outlined"
-          size="large"
+    <Box component="header">
+      <HeroSlider>
+        <Typography
+          component="h1"
+          variant="h2"
+          sx={{
+            ...shadow,
+            fontWeight: "bold",
+            fontSize: { xs: "2.25rem", md: "4rem" },
+          }}
         >
-          {access_token ? "My borrowed books" : "Join for free"}
-        </Button>
-      </Stack>
+          Welcome to our <br />
+          আনোয়ারখালী গণ পাঠাগার
+        </Typography>
+        <Typography variant="h6" component="p" sx={{ ...shadow, mt: 2 }}>
+          Borrow books for free, read them at home, and bring them back.
+        </Typography>
+
+        <Stack
+          direction={{ xs: "column", sm: "row" }}
+          spacing={2}
+          justifyContent="center"
+          alignItems="center"
+          sx={{ mt: 4 }}
+        >
+          <Button variant="contained" size="large" onClick={browseBooks}>
+            Browse books
+          </Button>
+          <Button
+            component={Link}
+            to={access_token ? "/bookIssues" : "/register"}
+            variant="outlined"
+            color="inherit"
+            size="large"
+          >
+            {access_token ? "My borrowed books" : "Join for free"}
+          </Button>
+        </Stack>
+      </HeroSlider>
     </Box>
   );
 };
